@@ -1,0 +1,686 @@
+@startuml UML_Hotel_v2
+title Sistema de Gestión de Hospedaje – UML versión 2\nSOLID + patrones GoF vistos hasta la sesión 9
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam nodesep 30
+skinparam ranksep 45
+skinparam roundCorner 6
+skinparam note {
+  BackgroundColor #FFFBE6
+  BorderColor #B59B00
+  FontSize 11
+}
+hide empty members
+left to right direction
+
+' =====================================================================
+' PACKAGE GENERAL: clases usadas por varios patrones
+' =====================================================================
+package "hotel.comun" as comun #F2F2F2 {
+
+  abstract class Habitacion {
+    - codigo: String
+    - tipo: String
+    - piso: int
+    - capacidad: int
+    - precioBase: double
+    + getCodigo(): String
+    + getTipo(): String
+    + getPiso(): int
+    + getCapacidad(): int
+    + getPrecioBase(): double
+  }
+
+  class Suite
+  class HabitacionFamiliar
+  class HabitacionSimple
+
+  class Cliente {
+    - id: String
+    - nombre: String
+    - corporativo: boolean
+    + getId(): String
+    + getNombre(): String
+    + esCorporativo(): boolean
+  }
+
+  class Reserva {
+    - id: String
+    - cliente: Cliente
+    - habitacion: Habitacion
+    - fechaEntrada: LocalDate
+    - fechaSalida: LocalDate
+    - numeroHuespedes: int
+    - solicitudEspecial: String
+    + getId(): String
+    + getCliente(): Cliente
+    + getHabitacion(): Habitacion
+    + getFechaEntrada(): LocalDate
+    + getFechaSalida(): LocalDate
+    + getNumeroHuespedes(): int
+    + getSolicitudEspecial(): String
+    + getNumeroNoches(): int
+  }
+
+  class ResultadoPago {
+    - aprobado: boolean
+    - codigoOperacion: String
+    - mensaje: String
+    + isAprobado(): boolean
+    + getCodigoOperacion(): String
+    + getMensaje(): String
+  }
+}
+
+' =====================================================================
+' SOLID (base de la versión 1)
+' =====================================================================
+package "hotel.solid" as solid #FFF3E0 {
+
+  package "hotel.solid.isp" as isp #FFFFFF {
+    interface CheckIn {
+      + registrarEntrada(c: Cliente): void
+    }
+    interface CheckOut {
+      + registrarSalida(c: Cliente): void
+    }
+    interface Facturacion {
+      + generarFactura(r: Reserva): void
+    }
+  }
+
+  package "hotel.solid.srp" as srp #FFFFFF {
+    class Recepcion
+    class Caja
+  }
+
+  package "hotel.solid.ocp" as ocp #FFFFFF {
+    interface ReglaPrecio {
+      + calcularPrecio(h: Habitacion, c: Cliente): double
+    }
+    class PrecioTemporadaAlta
+    class PrecioConvenioCorporativo
+    class PrecioPromocion
+    class CalculadoraTarifa {
+      - regla: ReglaPrecio
+      + calcular(h: Habitacion, c: Cliente): double
+    }
+  }
+
+  package "hotel.solid.dip" as dip #FFFFFF {
+    class GestorReservas {
+      - repo: ReservaRepository
+      + crearReserva(r: Reserva): void
+      + consultarReserva(id: String): Reserva
+    }
+    interface ReservaRepository {
+      + guardar(r: Reserva): void
+      + buscar(id: String): Reserva
+    }
+    class ReservaRepositorySQL
+    class ReservaRepositoryMongo
+  }
+}
+
+' =====================================================================
+' PATRONES CREACIONALES
+' =====================================================================
+package "hotel.singleton" as pk_singleton #E3F2FD {
+  class ConfiguracionHotel <<Singleton>> {
+    - {static} instancia: ConfiguracionHotel
+    - nombreHotel: String
+    - moneda: String
+    - tasaIGV: double
+    - horaCheckIn: LocalTime
+    - horaCheckOut: LocalTime
+    - ConfiguracionHotel()
+    + {static} getInstancia(): ConfiguracionHotel
+    + getTasaIGV(): double
+    + getHoraCheckIn(): LocalTime
+    + getHoraCheckOut(): LocalTime
+  }
+}
+
+package "hotel.prototype" as pk_prototype #E3F2FD {
+  interface "Prototipo<T>" as Prototipo <<Prototype>> {
+    + clonar(): T
+  }
+  class PaqueteEstadia <<ConcretePrototype>> {
+    - nombre: String
+    - tipoHabitacion: String
+    - noches: int
+    - serviciosIncluidos: List<String>
+    - descuento: double
+    + clonar(): PaqueteEstadia
+    + agregarServicio(s: String): void
+    + setNoches(n: int): void
+    + setDescuento(d: double): void
+  }
+  class CatalogoPaquetes <<Registry>> {
+    - plantillas: Map<String, PaqueteEstadia>
+    + registrar(clave: String, p: PaqueteEstadia): void
+    + obtenerClon(clave: String): PaqueteEstadia
+  }
+}
+
+package "hotel.factory" as pk_factory #E3F2FD {
+  abstract class HabitacionFactory <<Creator>> {
+    + {abstract} crearHabitacion(codigo: String, piso: int): Habitacion
+    + registrarHabitacion(codigo: String, piso: int): Habitacion
+  }
+  class SuiteFactory <<ConcreteCreator>>
+  class HabitacionFamiliarFactory <<ConcreteCreator>>
+  class HabitacionSimpleFactory <<ConcreteCreator>>
+}
+
+package "hotel.abstractfactory" as pk_abstractfactory #E3F2FD {
+  interface CategoriaHospedajeFactory <<AbstractFactory>> {
+    + crearHabitacion(codigo: String, piso: int): Habitacion
+    + crearKitAmenidades(): KitAmenidades
+    + crearPoliticaCancelacion(): PoliticaCancelacion
+  }
+  class CategoriaEconomicaFactory <<ConcreteFactory>>
+  class CategoriaFamiliarFactory <<ConcreteFactory>>
+  class CategoriaPremiumFactory <<ConcreteFactory>>
+
+  interface KitAmenidades <<AbstractProduct>> {
+    + getContenido(): List<String>
+  }
+  class KitBasico
+  class KitFamiliar
+  class KitPremium
+
+  interface PoliticaCancelacion <<AbstractProduct>> {
+    + calcularPenalidad(montoTotal: double, diasAnticipacion: int): double
+  }
+  class PoliticaNoReembolsable
+  class PoliticaParcial
+  class PoliticaFlexible
+
+  class Alojamiento {
+    - habitacion: Habitacion
+    - kit: KitAmenidades
+    - politica: PoliticaCancelacion
+    + getHabitacion(): Habitacion
+    + getKit(): KitAmenidades
+    + getPolitica(): PoliticaCancelacion
+  }
+  class ArmadorAlojamiento <<Client>> {
+    - fabrica: CategoriaHospedajeFactory
+    + armar(codigo: String, piso: int): Alojamiento
+  }
+}
+
+package "hotel.builder" as pk_builder #E3F2FD {
+  interface ReservaBuilder <<Builder>> {
+    + conCliente(c: Cliente): ReservaBuilder
+    + conHabitacion(h: Habitacion): ReservaBuilder
+    + conFechas(entrada: LocalDate, salida: LocalDate): ReservaBuilder
+    + conHuespedes(n: int): ReservaBuilder
+    + conSolicitudEspecial(texto: String): ReservaBuilder
+    + construir(): Reserva
+  }
+  class ReservaBuilderIndividual <<ConcreteBuilder>>
+  class ReservaBuilderCorporativo <<ConcreteBuilder>>
+  class DirectorReservas <<Director>> {
+    - builder: ReservaBuilder
+    + reservaRapida(c: Cliente, h: Habitacion, entrada: LocalDate, noches: int): Reserva
+    + reservaCompleta(c: Cliente, h: Habitacion, entrada: LocalDate, salida: LocalDate, huespedes: int, solicitud: String): Reserva
+  }
+}
+
+' =====================================================================
+' PATRONES ESTRUCTURALES
+' =====================================================================
+package "hotel.adapter" as pk_adapter #E8F5E9 {
+  interface ProcesadorPago <<Target>> {
+    + pagar(monto: double, referencia: String): ResultadoPago
+  }
+  class PasarelaTarjetaExterna <<Adaptee>> {
+    + cobrarEnCentimos(token: String, centimos: long): int
+  }
+  class BilleteraDigitalExterna <<Adaptee>> {
+    + transferir(celular: String, soles: double): String
+  }
+  class PasarelaTarjetaAdapter <<Adapter>> {
+    - pasarela: PasarelaTarjetaExterna
+    - tokenTarjeta: String
+    + pagar(monto: double, referencia: String): ResultadoPago
+  }
+  class BilleteraDigitalAdapter <<Adapter>> {
+    - billetera: BilleteraDigitalExterna
+    - celular: String
+    + pagar(monto: double, referencia: String): ResultadoPago
+  }
+  class ServicioCobros <<Client>> {
+    - procesador: ProcesadorPago
+    + cobrarReserva(r: Reserva, monto: double): ResultadoPago
+  }
+}
+
+package "hotel.facade" as pk_facade #E8F5E9 {
+  class HotelFacade <<Facade>> {
+    - gestorReservas: GestorReservas
+    - recepcion: Recepcion
+    - caja: Caja
+    - calculadoraTarifa: CalculadoraTarifa
+    - servicioCobros: ServicioCobros
+    - directorReservas: DirectorReservas
+    + reservarHabitacion(c: Cliente, h: Habitacion, entrada: LocalDate, salida: LocalDate): Reserva
+    + realizarCheckIn(idReserva: String): void
+    + realizarCheckOut(idReserva: String): ResultadoPago
+  }
+}
+
+package "hotel.decorator" as pk_decorator #E8F5E9 {
+  interface ServicioHospedaje <<Component>> {
+    + getDescripcion(): String
+    + getCosto(): double
+  }
+  class EstadiaBasica <<ConcreteComponent>> {
+    - reserva: Reserva
+    + getDescripcion(): String
+    + getCosto(): double
+  }
+  abstract class ServicioDecorator <<Decorator>> {
+    # servicio: ServicioHospedaje
+    + getDescripcion(): String
+    + getCosto(): double
+  }
+  class DesayunoDecorator <<ConcreteDecorator>> {
+    - {static} COSTO: double
+  }
+  class SpaDecorator <<ConcreteDecorator>> {
+    - {static} COSTO: double
+  }
+  class EstacionamientoDecorator <<ConcreteDecorator>> {
+    - {static} COSTO: double
+  }
+  class LavanderiaDecorator <<ConcreteDecorator>> {
+    - {static} COSTO: double
+  }
+}
+
+package "hotel.composite" as pk_composite #E8F5E9 {
+  interface ComponenteHotel <<Component>> {
+    + getNombre(): String
+    + contarHabitaciones(): int
+    + calcularCapacidad(): int
+    + calcularIngresoPotencial(): double
+    + mostrarEstructura(nivel: int): void
+  }
+  class NodoHabitacion <<Leaf>> {
+    - habitacion: Habitacion
+  }
+  class AreaHotel <<Composite>> {
+    - nombre: String
+    - hijos: List<ComponenteHotel>
+    + agregar(c: ComponenteHotel): void
+    + quitar(c: ComponenteHotel): void
+  }
+}
+
+' =====================================================================
+' CAPA DE PRESENTACIÓN (Swing): un JFrame que ejecuta todos los patrones
+' =====================================================================
+package "javax.swing" as pk_swing #FFFFFF {
+  class JFrame
+  class JPanel
+}
+
+package "hotel.vista" as pk_vista #FCE4EC {
+  class VentanaPrincipal <<JFrame>> {
+    - pestanas: JTabbedPane
+    - fachada: HotelFacade
+    + VentanaPrincipal()
+    + iniciar(): void
+    + {static} main(args: String[]): void
+  }
+  abstract class PanelModulo {
+    + {abstract} getTitulo(): String
+  }
+  class PanelReservas
+  class PanelHabitaciones
+  class PanelCategorias
+  class PanelPaquetes
+  class PanelServicios
+  class PanelPagos
+  class PanelConfiguracion
+}
+
+' =====================================================================
+' RELACIONES – hotel.comun
+' =====================================================================
+Habitacion <|-- Suite
+Habitacion <|-- HabitacionFamiliar
+Habitacion <|-- HabitacionSimple
+Habitacion "1" --> "0..*" Reserva
+Cliente "1" --> "0..*" Reserva
+
+' =====================================================================
+' RELACIONES – SOLID
+' =====================================================================
+CheckIn <|.. Recepcion
+CheckOut <|.. Recepcion
+Facturacion <|.. Caja
+Recepcion --> Cliente
+Caja --> Reserva
+
+ReglaPrecio <|.. PrecioTemporadaAlta
+ReglaPrecio <|.. PrecioConvenioCorporativo
+ReglaPrecio <|.. PrecioPromocion
+CalculadoraTarifa --> ReglaPrecio
+
+GestorReservas --> ReservaRepository
+ReservaRepository <|.. ReservaRepositorySQL
+ReservaRepository <|.. ReservaRepositoryMongo
+
+' =====================================================================
+' RELACIONES – Singleton
+' =====================================================================
+ConfiguracionHotel --> ConfiguracionHotel : instancia única
+Caja ..> ConfiguracionHotel : consulta IGV
+
+' =====================================================================
+' RELACIONES – Prototype
+' =====================================================================
+Prototipo <|.. PaqueteEstadia
+CatalogoPaquetes o--> "*" PaqueteEstadia : plantillas
+
+' =====================================================================
+' RELACIONES – Factory Method
+' =====================================================================
+HabitacionFactory <|-- SuiteFactory
+HabitacionFactory <|-- HabitacionFamiliarFactory
+HabitacionFactory <|-- HabitacionSimpleFactory
+SuiteFactory ..> Suite : <<create>>
+HabitacionFamiliarFactory ..> HabitacionFamiliar : <<create>>
+HabitacionSimpleFactory ..> HabitacionSimple : <<create>>
+
+' =====================================================================
+' RELACIONES – Abstract Factory
+' =====================================================================
+CategoriaHospedajeFactory <|.. CategoriaEconomicaFactory
+CategoriaHospedajeFactory <|.. CategoriaFamiliarFactory
+CategoriaHospedajeFactory <|.. CategoriaPremiumFactory
+
+KitAmenidades <|.. KitBasico
+KitAmenidades <|.. KitFamiliar
+KitAmenidades <|.. KitPremium
+PoliticaCancelacion <|.. PoliticaNoReembolsable
+PoliticaCancelacion <|.. PoliticaParcial
+PoliticaCancelacion <|.. PoliticaFlexible
+
+CategoriaEconomicaFactory ..> HabitacionSimple : <<create>>
+CategoriaEconomicaFactory ..> KitBasico : <<create>>
+CategoriaEconomicaFactory ..> PoliticaNoReembolsable : <<create>>
+CategoriaFamiliarFactory ..> HabitacionFamiliar : <<create>>
+CategoriaFamiliarFactory ..> KitFamiliar : <<create>>
+CategoriaFamiliarFactory ..> PoliticaParcial : <<create>>
+CategoriaPremiumFactory ..> Suite : <<create>>
+CategoriaPremiumFactory ..> KitPremium : <<create>>
+CategoriaPremiumFactory ..> PoliticaFlexible : <<create>>
+
+ArmadorAlojamiento --> CategoriaHospedajeFactory
+ArmadorAlojamiento ..> Alojamiento : <<create>>
+Alojamiento o--> Habitacion
+Alojamiento o--> KitAmenidades
+Alojamiento o--> PoliticaCancelacion
+
+' =====================================================================
+' RELACIONES – Builder
+' =====================================================================
+ReservaBuilder <|.. ReservaBuilderIndividual
+ReservaBuilder <|.. ReservaBuilderCorporativo
+DirectorReservas --> ReservaBuilder
+ReservaBuilderIndividual ..> Reserva : <<create>>
+ReservaBuilderCorporativo ..> Reserva : <<create>>
+
+' =====================================================================
+' RELACIONES – Adapter
+' =====================================================================
+ProcesadorPago <|.. PasarelaTarjetaAdapter
+ProcesadorPago <|.. BilleteraDigitalAdapter
+PasarelaTarjetaAdapter --> PasarelaTarjetaExterna : adapta
+BilleteraDigitalAdapter --> BilleteraDigitalExterna : adapta
+ServicioCobros --> ProcesadorPago
+ProcesadorPago ..> ResultadoPago
+
+' =====================================================================
+' RELACIONES – Facade
+' =====================================================================
+HotelFacade ..> GestorReservas
+HotelFacade ..> Recepcion
+HotelFacade ..> Caja
+HotelFacade ..> CalculadoraTarifa
+HotelFacade ..> ServicioCobros
+HotelFacade ..> DirectorReservas
+HotelFacade ..> ConfiguracionHotel
+
+' =====================================================================
+' RELACIONES – Decorator
+' =====================================================================
+ServicioHospedaje <|.. EstadiaBasica
+ServicioHospedaje <|.. ServicioDecorator
+ServicioDecorator o--> ServicioHospedaje : envuelve
+ServicioDecorator <|-- DesayunoDecorator
+ServicioDecorator <|-- SpaDecorator
+ServicioDecorator <|-- EstacionamientoDecorator
+ServicioDecorator <|-- LavanderiaDecorator
+EstadiaBasica --> Reserva
+
+' =====================================================================
+' RELACIONES – Composite
+' =====================================================================
+ComponenteHotel <|.. NodoHabitacion
+ComponenteHotel <|.. AreaHotel
+AreaHotel o--> "*" ComponenteHotel : hijos
+NodoHabitacion --> Habitacion
+
+' =====================================================================
+' RELACIONES – Capa de presentación
+' =====================================================================
+JFrame <|-- VentanaPrincipal
+JPanel <|-- PanelModulo
+PanelModulo <|-- PanelReservas
+PanelModulo <|-- PanelHabitaciones
+PanelModulo <|-- PanelCategorias
+PanelModulo <|-- PanelPaquetes
+PanelModulo <|-- PanelServicios
+PanelModulo <|-- PanelPagos
+PanelModulo <|-- PanelConfiguracion
+VentanaPrincipal o--> "7" PanelModulo : pestañas
+
+PanelReservas ..> HotelFacade
+PanelReservas ..> DirectorReservas
+PanelHabitaciones ..> HabitacionFactory
+PanelHabitaciones ..> AreaHotel
+PanelCategorias ..> ArmadorAlojamiento
+PanelPaquetes ..> CatalogoPaquetes
+PanelServicios ..> ServicioHospedaje
+PanelPagos ..> ServicioCobros
+PanelConfiguracion ..> ConfiguracionHotel
+
+' =====================================================================
+' NOTAS – principios SOLID
+' =====================================================================
+note right of Habitacion
+  <b>LSP</b>: Suite, HabitacionFamiliar y HabitacionSimple
+  sustituyen a Habitacion sin romper su contrato
+  (precioBase > 0 y capacidad >= 1).
+end note
+
+note bottom of Recepcion
+  <b>SRP</b>: Recepcion solo gestiona la estadía
+  y Caja solo la facturación.
+end note
+
+note bottom of CalculadoraTarifa
+  <b>OCP</b>: una tarifa nueva se agrega
+  con otra ReglaPrecio, sin modificar
+  la calculadora.
+end note
+
+note bottom of CheckOut
+  <b>ISP</b>: interfaces pequeñas; cada clase
+  implementa solo lo que usa.
+end note
+
+note right of ReservaRepository
+  <b>DIP</b>: GestorReservas depende de la
+  abstracción, no de SQL ni de Mongo.
+end note
+
+' =====================================================================
+' NOTAS – preguntas de la rúbrica por patrón
+' =====================================================================
+note right of ConfiguracionHotel
+  <b>SINGLETON</b>
+  <b>¿Qué problema tengo?</b>
+  Caja y Recepción creaban su propia
+  configuración y el IGV o las horas de
+  check-in/out podían diferir entre módulos.
+  <b>¿Por qué este patrón lo resuelve?</b>
+  Garantiza una sola instancia con un único
+  punto de acceso global.
+  <b>¿Cómo lo implementé?</b>
+  Constructor privado, atributo estático y
+  getInstancia() sincronizado.
+end note
+
+note bottom of CatalogoPaquetes
+  <b>PROTOTYPE</b>
+  <b>¿Qué problema tengo?</b>
+  Los paquetes de estadía (luna de miel,
+  corporativo) se armaban desde cero en cada
+  reserva, repitiendo servicios y descuentos.
+  <b>¿Por qué este patrón lo resuelve?</b>
+  Clona un paquete ya configurado y solo se
+  ajusta lo que cambia.
+  <b>¿Cómo lo implementé?</b>
+  PaqueteEstadia.clonar() hace copia profunda
+  de la lista de servicios; CatalogoPaquetes
+  entrega clones por clave.
+end note
+
+note right of HabitacionFactory
+  <b>FACTORY METHOD</b>
+  <b>¿Qué problema tengo?</b>
+  Cada módulo usaba if/switch por tipo para
+  crear habitaciones; un tipo nuevo obligaba a
+  modificar varios lugares.
+  <b>¿Por qué este patrón lo resuelve?</b>
+  Delega la creación a subclases; el cliente
+  solo conoce Habitacion (OCP).
+  <b>¿Cómo lo implementé?</b>
+  HabitacionFactory declara crearHabitacion();
+  cada fábrica concreta crea su tipo.
+end note
+
+note bottom of CategoriaHospedajeFactory
+  <b>ABSTRACT FACTORY</b>
+  <b>¿Qué problema tengo?</b>
+  Cada categoría exige objetos compatibles
+  (habitación + kit + política de cancelación)
+  y se podían mezclar mal, ej. suite con kit
+  básico.
+  <b>¿Por qué este patrón lo resuelve?</b>
+  Crea familias completas de productos
+  relacionados sin mezclar familias.
+  <b>¿Cómo lo implementé?</b>
+  Tres fábricas (Económica, Familiar, Premium);
+  ArmadorAlojamiento usa solo la interfaz.
+end note
+
+note right of ReservaBuilder
+  <b>BUILDER</b>
+  <b>¿Qué problema tengo?</b>
+  Reserva tiene muchos datos obligatorios y
+  opcionales; los constructores largos eran
+  confusos y generaban reservas incompletas.
+  <b>¿Por qué este patrón lo resuelve?</b>
+  Arma el objeto paso a paso y valida al
+  construir.
+  <b>¿Cómo lo implementé?</b>
+  Builder fluido con variantes individual y
+  corporativa; DirectorReservas define las
+  recetas (reserva rápida y completa).
+end note
+
+note right of ProcesadorPago
+  <b>ADAPTER</b>
+  <b>¿Qué problema tengo?</b>
+  Los proveedores de pago externos usan otros
+  métodos y datos (céntimos y código entero
+  vs. soles y texto) que los del sistema.
+  <b>¿Por qué este patrón lo resuelve?</b>
+  Traduce la interfaz externa a ProcesadorPago
+  sin tocar el código del proveedor.
+  <b>¿Cómo lo implementé?</b>
+  Dos adapters implementan ProcesadorPago y
+  envuelven a su adaptado; ServicioCobros usa
+  solo la interfaz.
+end note
+
+note right of HotelFacade
+  <b>FACADE</b>
+  <b>¿Qué problema tengo?</b>
+  Para reservar, hacer check-in o check-out la
+  interfaz debía conocer y coordinar 7 clases
+  de subsistemas (alto acoplamiento).
+  <b>¿Por qué este patrón lo resuelve?</b>
+  Ofrece una interfaz única y simple sobre
+  los subsistemas.
+  <b>¿Cómo lo implementé?</b>
+  HotelFacade expone reservarHabitacion(),
+  realizarCheckIn() y realizarCheckOut() y
+  delega en cada subsistema.
+end note
+
+note bottom of ServicioDecorator
+  <b>DECORATOR</b>
+  <b>¿Qué problema tengo?</b>
+  Los servicios extra (desayuno, spa,
+  estacionamiento, lavandería) se combinan
+  libremente; una subclase por combinación
+  causa explosión de clases.
+  <b>¿Por qué este patrón lo resuelve?</b>
+  Agrega responsabilidades en tiempo de
+  ejecución, sin herencia.
+  <b>¿Cómo lo implementé?</b>
+  Cada decorador envuelve un ServicioHospedaje
+  y suma descripción y costo sobre EstadiaBasica.
+end note
+
+note bottom of AreaHotel
+  <b>COMPOSITE</b>
+  <b>¿Qué problema tengo?</b>
+  El hotel se organiza en áreas (hotel, pisos,
+  alas) con habitaciones; calcular capacidad o
+  ingresos exigía código distinto por nivel.
+  <b>¿Por qué este patrón lo resuelve?</b>
+  Trata igual a una habitación y a un grupo
+  de ellas.
+  <b>¿Cómo lo implementé?</b>
+  ComponenteHotel con NodoHabitacion (hoja) y
+  AreaHotel (compuesto); los totales se
+  calculan de forma recursiva.
+end note
+
+note right of VentanaPrincipal
+  <b>CAPA DE PRESENTACIÓN</b>
+  Un solo JFrame con una pestaña por módulo;
+  cada pestaña ejecuta un patrón en vivo:
+  • Reservas: Builder + Facade
+  • Habitaciones: Factory Method + Composite
+  • Categorías: Abstract Factory
+  • Paquetes: Prototype
+  • Servicios: Decorator
+  • Pagos: Adapter
+  • Configuración: Singleton
+  La vista no contiene lógica de negocio.
+end note
+
+@enduml
