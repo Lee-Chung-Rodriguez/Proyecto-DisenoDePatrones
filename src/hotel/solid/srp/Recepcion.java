@@ -6,10 +6,7 @@ import hotel.solid.isp.CheckOut;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/**
- * SRP: Recepcion solo gestiona la estadía (ingreso y salida de huéspedes);
- * la facturación es responsabilidad de Caja.
- */
+/** SRP: gestiona la estadía (ingreso y salida de huéspedes). */
 public class Recepcion implements CheckIn, CheckOut {
 
     private final Set<String> huespedesAlojados = new LinkedHashSet<>();

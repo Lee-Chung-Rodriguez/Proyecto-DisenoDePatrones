@@ -8,21 +8,18 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * SRP: Caja solo gestiona la facturación.
- * Consulta el IGV a la única instancia de ConfiguracionHotel (Singleton).
- */
+/** SRP: gestiona la facturación; el IGV se toma de ConfiguracionHotel. */
 public class Caja implements Facturacion {
 
     private final List<String> facturas = new ArrayList<>();
 
-    /** Factura la estadía al precio base de la habitación. */
+    /** Factura al precio base de la habitación. */
     @Override
     public void generarFactura(Reserva r) {
         generarFactura(r, r.getHabitacion().getPrecioBase() * r.getNumeroNoches());
     }
 
-    /** Factura la estadía sobre un subtotal ya calculado (por ejemplo, con una ReglaPrecio). */
+    /** Factura sobre un subtotal ya calculado (por ejemplo con una ReglaPrecio). */
     public void generarFactura(Reserva r, double subtotal) {
         if (r == null) {
             throw new IllegalArgumentException("La reserva es obligatoria.");

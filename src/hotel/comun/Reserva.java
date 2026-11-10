@@ -3,11 +3,7 @@ package hotel.comun;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
-/**
- * Reserva de una habitación para un cliente.
- * Es inmutable; el patrón Builder (hotel.builder) la arma paso a paso
- * y valida los datos antes de invocar este constructor.
- */
+/** Reserva inmutable; valida fechas y capacidad al construirse. */
 public class Reserva {
 
     private final String id;

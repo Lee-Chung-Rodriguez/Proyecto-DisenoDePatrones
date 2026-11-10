@@ -2,7 +2,7 @@ package hotel.solid.isp;
 
 import hotel.comun.Cliente;
 
-/** ISP: interfaz pequeña, solo el ingreso del huésped. */
+/** ISP: interfaz solo para el ingreso de huéspedes. */
 public interface CheckIn {
 
     void registrarEntrada(Cliente c);

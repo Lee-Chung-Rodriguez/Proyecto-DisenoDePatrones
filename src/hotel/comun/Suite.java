@@ -1,6 +1,6 @@
 package hotel.comun;
 
-/** Habitación de categoría alta: mayor precio y espacio. */
+/** Habitación de categoría alta. */
 public class Suite extends Habitacion {
 
     public static final String TIPO = "Suite";

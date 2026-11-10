@@ -3,15 +3,11 @@ package hotel.solid.ocp;
 import hotel.comun.Cliente;
 import hotel.comun.Habitacion;
 
-/**
- * OCP: una tarifa nueva se agrega con otra ReglaPrecio, sin modificar
- * esta calculadora.
- */
+/** OCP: aplica la ReglaPrecio activa sin conocer cuál es; sin regla cobra el precio base. */
 public class CalculadoraTarifa {
 
     private ReglaPrecio regla;
 
-    /** Sin regla especial se cobra el precio base. */
     public CalculadoraTarifa() {
         this((h, c) -> h.getPrecioBase());
     }

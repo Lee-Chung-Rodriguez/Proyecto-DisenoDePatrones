@@ -7,6 +7,10 @@ import hotel.comun.HabitacionSimple;
 import hotel.comun.Reserva;
 import hotel.comun.Suite;
 import hotel.database.AccesoDB;
+import hotel.factory.HabitacionFactory;
+import hotel.factory.HabitacionFamiliarFactory;
+import hotel.factory.HabitacionSimpleFactory;
+import hotel.factory.SuiteFactory;
 import java.math.BigDecimal;
 import java.sql.CallableStatement;
 import java.sql.Connection;
@@ -14,14 +18,15 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Map;
 
-/**
- * Implementación de ReservaRepository sobre MySQL, con el mismo estilo de los
- * DAO de AppEmpresa: AccesoDB.getConnection(), transacción manual y
- * procedimientos almacenados (sp_*) invocados con CallableStatement.
- * La base se crea con sql/hotel_hospedaje.sql.
- */
+/** Repositorio MySQL con procedimientos almacenados; el esquema está en sql/hotel_hospedaje.sql. */
 public class ReservaRepositorySQL implements ReservaRepository {
+
+    private static final Map<String, HabitacionFactory> FABRICAS = Map.of(
+            Suite.TIPO, new SuiteFactory(),
+            HabitacionFamiliar.TIPO, new HabitacionFamiliarFactory(),
+            HabitacionSimple.TIPO, new HabitacionSimpleFactory());
 
     @Override
     public void guardar(Reserva r) {
@@ -30,7 +35,6 @@ public class ReservaRepositorySQL implements ReservaRepository {
         String sp;
         try {
             cn = AccesoDB.getConnection();
-            //activar el inicio de la transaccion
             cn.setAutoCommit(false);
 
             Cliente c = r.getCliente();
@@ -65,7 +69,7 @@ public class ReservaRepositorySQL implements ReservaRepository {
             cs.executeUpdate();
             cs.close();
 
-            cn.commit();//confirma que la transaccion se realizo ok
+            cn.commit();
         } catch (SQLException | ClassNotFoundException e) {
             try {
                 if (cn != null) {
@@ -117,18 +121,13 @@ public class ReservaRepositorySQL implements ReservaRepository {
         return r;
     }
 
-    /** Capacidad y precio provienen de cada subclase, por eso solo se necesita el tipo. */
+    /** Reconstruye la habitación con la fábrica de su tipo (hotel.factory). */
     private Habitacion reconstruirHabitacion(String tipo, String codigo, int piso) {
-        switch (tipo) {
-            case Suite.TIPO:
-                return new Suite(codigo, piso);
-            case HabitacionFamiliar.TIPO:
-                return new HabitacionFamiliar(codigo, piso);
-            case HabitacionSimple.TIPO:
-                return new HabitacionSimple(codigo, piso);
-            default:
-                throw new IllegalStateException("Tipo de habitación desconocido en la base: " + tipo);
+        HabitacionFactory fabrica = FABRICAS.get(tipo);
+        if (fabrica == null) {
+            throw new IllegalStateException("Tipo de habitación desconocido en la base: " + tipo);
         }
+        return fabrica.crearHabitacion(codigo, piso);
     }
 
     private void cerrar(Connection cn) {

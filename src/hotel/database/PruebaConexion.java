@@ -2,7 +2,7 @@ package hotel.database;
 
 import java.sql.Connection;
 
-/** Ejecutar esta clase (Run File) para comprobar que la conexión a MySQL funciona. */
+/** Ejecutar esta clase para comprobar que la conexión a MySQL funciona. */
 public class PruebaConexion {
 
     public static void main(String[] args) {

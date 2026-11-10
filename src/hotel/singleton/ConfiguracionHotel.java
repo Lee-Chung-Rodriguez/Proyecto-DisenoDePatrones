@@ -2,19 +2,7 @@ package hotel.singleton;
 
 import java.time.LocalTime;
 
-/**
- * PATRÓN SINGLETON.
- *
- * ¿Qué problema tengo?
- * Caja y Recepción creaban su propia configuración y el IGV o las horas de
- * check-in/out podían diferir entre módulos.
- *
- * ¿Por qué este patrón lo resuelve?
- * Garantiza una sola instancia con un único punto de acceso global.
- *
- * ¿Cómo lo implementé?
- * Constructor privado, atributo estático y getInstancia() sincronizado.
- */
+/** Singleton: única configuración del hotel (IGV, moneda, horas de check-in/out). Se obtiene con getInstancia(). */
 public class ConfiguracionHotel {
 
     private static ConfiguracionHotel instancia;

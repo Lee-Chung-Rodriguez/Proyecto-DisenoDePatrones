@@ -3,7 +3,7 @@ package hotel.solid.ocp;
 import hotel.comun.Cliente;
 import hotel.comun.Habitacion;
 
-/** Descuento del 15 % solo si el cliente es corporativo; si no, precio base. */
+/** Regla de precio: 15 % de descuento solo a clientes corporativos. */
 public class PrecioConvenioCorporativo implements ReglaPrecio {
 
     public static final double DESCUENTO = 0.15;

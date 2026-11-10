@@ -2,10 +2,7 @@ package hotel.solid.dip;
 
 import hotel.comun.Reserva;
 
-/**
- * DIP: GestorReservas depende de la abstracción ReservaRepository,
- * no de MySQL ni de Mongo; la implementación se inyecta por constructor.
- */
+/** DIP: crea y consulta reservas a través de ReservaRepository (se inyecta por constructor). */
 public class GestorReservas {
 
     private final ReservaRepository repo;
@@ -27,7 +24,6 @@ public class GestorReservas {
         repo.guardar(r);
     }
 
-    /** @return la reserva, o null si no existe. */
     public Reserva consultarReserva(String id) {
         return repo.buscar(id);
     }

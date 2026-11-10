@@ -1,6 +1,6 @@
 package hotel.comun;
 
-/** Habitación pensada para grupos o familias. */
+/** Habitación para grupos o familias. */
 public class HabitacionFamiliar extends Habitacion {
 
     public static final String TIPO = "Familiar";

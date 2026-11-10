@@ -2,10 +2,7 @@ package hotel.solid.isp;
 
 import hotel.comun.Cliente;
 
-/**
- * ISP: interfaces pequeñas; cada clase implementa solo lo que usa.
- * Esta interfaz cubre únicamente la salida del huésped.
- */
+/** ISP: interfaz solo para la salida de huéspedes. */
 public interface CheckOut {
 
     void registrarSalida(Cliente c);

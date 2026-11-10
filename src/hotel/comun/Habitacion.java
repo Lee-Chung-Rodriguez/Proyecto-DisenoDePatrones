@@ -1,13 +1,6 @@
 package hotel.comun;
 
-/**
- * Clase base de todas las habitaciones del hotel.
- * Es una clase general: la usan Factory Method, Abstract Factory,
- * Builder, Composite y la capa SOLID.
- *
- * LSP: Suite, HabitacionFamiliar y HabitacionSimple sustituyen a
- * Habitacion sin romper su contrato (precioBase > 0 y capacidad >= 1).
- */
+/** Base de todas las habitaciones; exige precio base > 0 y capacidad >= 1. */
 public abstract class Habitacion {
 
     private final String codigo;
