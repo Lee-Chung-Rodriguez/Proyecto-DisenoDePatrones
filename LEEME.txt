@@ -1,0 +1,37 @@
+SISTEMA DE GESTIÓN DE HOSPEDAJE PARA UN HOTEL - Diseño de Patrones
+
+Proyecto NetBeans (Ant), Java 24, código en src/.
+
+EJECUTAR
+  Abrir la carpeta como proyecto en NetBeans y ejecutar (clase principal: hotel.vista.VentanaPrincipal).
+  Usuarios de prueba (modo memoria o MySQL): admin / admin123  y  recepcion / recepcion123
+
+MODOS DE DATOS (casilla en la pantalla de acceso)
+  Sin marcar: reservas y usuarios en memoria, no necesita base de datos.
+  "Usar base de datos MySQL":
+    1. Ejecutar sql/hotel_hospedaje.sql en MySQL Workbench.
+    2. Poner el usuario y la clave de MySQL en src/hotel/database/AccesoDB.java.
+    3. Probar con hotel.database.PruebaConexion (Run File).
+    El driver está en lib/ y ya está en el classpath del proyecto.
+
+PAQUETES (cada patrón en el suyo)
+  hotel.comun          clases generales: Habitacion, Cliente, Reserva, ResultadoPago
+  hotel.solid          isp, srp, ocp, dip (principios SOLID)
+  hotel.singleton      ConfiguracionHotel
+  hotel.prototype      PaqueteEstadia, CatalogoPaquetes
+  hotel.factory        HabitacionFactory y fábricas concretas
+  hotel.abstractfactory  categorías Económica, Familiar y Premium
+  hotel.builder        ReservaBuilder, DirectorReservas
+  hotel.adapter        pagos con tarjeta y billetera digital
+  hotel.facade         HotelFacade
+  hotel.decorator      servicios extra sobre la estadía
+  hotel.composite      estructura del hotel (pisos y habitaciones)
+  hotel.database       conexión a MySQL
+  hotel.seguridad      login y usuarios
+  hotel.vista          ventana de acceso, ventana principal y un panel por módulo
+
+PESTAÑAS Y PATRÓN QUE EJECUTAN
+  Reservas: Builder + Facade (+ tarifas, OCP)   Habitaciones: Factory Method + Composite
+  Categorías: Abstract Factory                  Paquetes: Prototype
+  Servicios: Decorator                          Pagos: Adapter
+  Configuración: Singleton
