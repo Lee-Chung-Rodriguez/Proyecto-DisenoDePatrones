@@ -1,5 +1,6 @@
 package hotel.vista;
 
+import hotel.seguridad.Permiso;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -43,6 +44,11 @@ public abstract class PanelModulo extends JPanel {
 
     /** Se invoca al abrir la pestaña, para refrescar listas compartidas. */
     public void actualizar() {
+    }
+
+    /** Indica si el usuario de la sesión tiene el permiso; la UI lo usa para ocultar o deshabilitar acciones. */
+    protected boolean puede(Permiso permiso) {
+        return ctx.getUsuario().tiene(permiso);
     }
 
     protected void mostrar(String texto) {

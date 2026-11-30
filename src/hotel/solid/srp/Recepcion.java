@@ -1,37 +1,47 @@
 package hotel.solid.srp;
 
-import hotel.comun.Cliente;
+import hotel.comun.Factura;
+import hotel.comun.Liquidacion;
+import hotel.comun.Reserva;
+import hotel.comun.ResultadoPago;
+import hotel.solid.dip.ReservaRepository;
 import hotel.solid.isp.CheckIn;
 import hotel.solid.isp.CheckOut;
-import java.util.LinkedHashSet;
-import java.util.Set;
 
-/** SRP: gestiona la estadía (ingreso y salida de huéspedes). */
+/** SRP: gestiona la estadía (ingreso y salida de huéspedes); el estado vive en MySQL, no en memoria. */
 public class Recepcion implements CheckIn, CheckOut {
 
-    private final Set<String> huespedesAlojados = new LinkedHashSet<>();
+    private final ReservaRepository repositorio;
 
-    @Override
-    public void registrarEntrada(Cliente c) {
-        if (c == null) {
-            throw new IllegalArgumentException("El cliente es obligatorio.");
+    public Recepcion(ReservaRepository repositorio) {
+        if (repositorio == null) {
+            throw new IllegalArgumentException("El repositorio es obligatorio.");
         }
-        if (!huespedesAlojados.add(c.getId())) {
-            throw new IllegalStateException(c.getNombre() + " ya registró su entrada.");
-        }
+        this.repositorio = repositorio;
     }
 
     @Override
-    public void registrarSalida(Cliente c) {
-        if (c == null) {
-            throw new IllegalArgumentException("El cliente es obligatorio.");
+    public void registrarEntrada(Reserva r) {
+        if (r == null) {
+            throw new IllegalArgumentException("La reserva es obligatoria.");
         }
-        if (!huespedesAlojados.remove(c.getId())) {
-            throw new IllegalStateException(c.getNombre() + " no tiene una entrada registrada.");
-        }
+        repositorio.registrarEntrada(r.getId());
     }
 
-    public boolean estaAlojado(Cliente c) {
-        return c != null && huespedesAlojados.contains(c.getId());
+    @Override
+    public Factura registrarSalida(Reserva r, ResultadoPago pago, String medio, Liquidacion liquidacion) {
+        if (r == null) {
+            throw new IllegalArgumentException("La reserva es obligatoria.");
+        }
+        return repositorio.registrarSalida(r.getId(), pago, medio, liquidacion);
+    }
+
+    /** Consulta el estado vigente en MySQL: el huésped está alojado cuando su reserva está EN_CURSO. */
+    public boolean estaAlojado(Reserva r) {
+        if (r == null) {
+            return false;
+        }
+        Reserva actual = repositorio.buscar(r.getId());
+        return actual != null && Reserva.ESTADO_EN_CURSO.equals(actual.getEstado());
     }
 }

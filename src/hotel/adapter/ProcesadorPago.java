@@ -6,4 +6,7 @@ import hotel.comun.ResultadoPago;
 public interface ProcesadorPago {
 
     ResultadoPago pagar(double monto, String referencia);
+
+    /** Medio de pago tal como se registra en MySQL: TARJETA o BILLETERA. */
+    String getMedio();
 }

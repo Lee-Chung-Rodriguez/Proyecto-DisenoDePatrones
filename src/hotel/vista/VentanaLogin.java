@@ -1,92 +1,196 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
 package hotel.vista;
 
+import com.formdev.flatlaf.FlatLightLaf;
+import hotel.database.ErrorPersistencia;
 import hotel.seguridad.Usuario;
 import hotel.seguridad.UsuarioRepository;
-import hotel.seguridad.UsuarioRepositoryMemoria;
 import hotel.seguridad.UsuarioRepositorySQL;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
-import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
+import java.awt.EventQueue;
 import javax.swing.JOptionPane;
-import javax.swing.JPasswordField;
-import javax.swing.JProgressBar;
-import javax.swing.JTextField;
-import javax.swing.Timer;
+import javax.swing.UIManager;
 
-/** Pantalla de acceso (mismo flujo que LoginView de AppEmpresa); permite elegir MySQL o memoria. */
-public class VentanaLogin extends JFrame {
+/**
+ * Ventana de Inicio de Sesión creada con NetBeans GUI Builder.
+ * Autentica únicamente contra MySQL (sp_Usuario_Autenticar + hash PBKDF2); no existe modo sin base de datos.
+ * 
+ * @author User
+ */
+public class VentanaLogin extends javax.swing.JFrame {
 
-    private final JTextField txtUsuario = new JTextField(16);
-    private final JPasswordField txtClave = new JPasswordField(16);
-    private final JCheckBox chkMySQL = new JCheckBox("Usar base de datos MySQL");
-    private final JButton btnAceptar = new JButton("Aceptar");
-    private final JButton btnSalir = new JButton("Salir");
-    private final JLabel lblCargando = new JLabel("Cargando el sistema...");
-    private final JProgressBar progreso = new JProgressBar();
-
+    /**
+     * Constructor principal.
+     */
     public VentanaLogin() {
-        setTitle("ACCESO AL SISTEMA");
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setLayout(new GridBagLayout());
-        setResizable(false);
-
-        agregar(new JLabel("Usuario:"), 0, 0, 1);
-        agregar(txtUsuario, 1, 0, 1);
-        agregar(new JLabel("Clave:"), 0, 1, 1);
-        agregar(txtClave, 1, 1, 1);
-        agregar(chkMySQL, 0, 2, 2);
-        agregar(btnAceptar, 0, 3, 1);
-        agregar(btnSalir, 1, 3, 1);
-        lblCargando.setVisible(false);
-        progreso.setIndeterminate(true);
-        progreso.setVisible(false);
-        agregar(lblCargando, 0, 4, 2);
-        agregar(progreso, 0, 5, 2);
-
-        getRootPane().setDefaultButton(btnAceptar);
-        btnAceptar.addActionListener(e -> aceptar());
-        btnSalir.addActionListener(e -> System.exit(0));
-        pack();
+        initComponents();
+        setTitle("Acceso al Sistema - Hotel Lux");
         setLocationRelativeTo(null);
+        setResizable(false);
     }
 
-    private void agregar(java.awt.Component c, int x, int y, int ancho) {
-        GridBagConstraints g = new GridBagConstraints();
-        g.gridx = x;
-        g.gridy = y;
-        g.gridwidth = ancho;
-        g.insets = new Insets(5, 8, 5, 8);
-        g.fill = GridBagConstraints.HORIZONTAL;
-        add(c, g);
+    private void ejecutarLogin() {
+        String usuario = jTextField1.getText().trim();
+        String clave = new String(jTextField2.getPassword());
+
+        if (usuario.isEmpty() || clave.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Debe ingresar su usuario y contraseña.",
+                    "Aviso",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        UsuarioRepository repo = new UsuarioRepositorySQL();
+        while (true) {
+            try {
+                Usuario autenticado = repo.validar(usuario, clave);
+                if (autenticado == null) {
+                    JOptionPane.showMessageDialog(this,
+                            "Usuario o contraseña incorrectos, o la cuenta está desactivada.",
+                            "Error de Acceso",
+                            JOptionPane.ERROR_MESSAGE);
+                    jTextField2.setText("");
+                    jTextField2.requestFocusInWindow();
+                    return;
+                }
+                ContextoHotel ctx = ContextoHotel.crear(autenticado);
+                dispose();
+                new VentanaPrincipal(ctx).setVisible(true);
+                return;
+            } catch (ErrorPersistencia e) {
+                if (!ArranqueBD.preguntarReintento(this, e.getMessage())) {
+                    dispose();
+                    System.exit(0);
+                    return;
+                }
+            }
+        }
     }
 
-    private void aceptar() {
-        boolean mysql = chkMySQL.isSelected();
-        Usuario usuario;
-        try {
-            UsuarioRepository repo = mysql ? new UsuarioRepositorySQL() : new UsuarioRepositoryMemoria();
-            usuario = repo.validar(txtUsuario.getText().trim(), new String(txtClave.getPassword()));
-        } catch (IllegalStateException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        if (usuario == null) {
-            JOptionPane.showMessageDialog(this, "Acceso denegado...");
-            txtClave.setText("");
-            return;
-        }
-        btnAceptar.setEnabled(false);
-        lblCargando.setVisible(true);
-        progreso.setVisible(true);
-        Timer espera = new Timer(600, e -> {
-            dispose();
-            new VentanaPrincipal(ContextoHotel.crear(usuario, mysql)).iniciar();
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        jPanel1 = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        jTextField1 = new javax.swing.JTextField();
+        jTextField2 = new javax.swing.JPasswordField();
+        jButton1 = new javax.swing.JButton();
+        jLabel5 = new javax.swing.JLabel();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        jPanel1.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        jLabel1.setFont(new java.awt.Font("SansSerif", 1, 18)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(30, 58, 138));
+        jLabel1.setText("HOTEL Plaza Real");
+        jPanel1.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(110, 10, -1, -1));
+
+        jLabel4.setFont(new java.awt.Font("SansSerif", 0, 12)); // NOI18N
+        jLabel4.setForeground(new java.awt.Color(100, 116, 139));
+        jLabel4.setText("Sistema de Gestión de Hospedaje");
+        jPanel1.add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 44, -1, -1));
+
+        jLabel2.setText("Usuario:");
+        jPanel1.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(56, 73, -1, -1));
+
+        jLabel3.setText("Contraseña:");
+        jPanel1.add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(56, 141, -1, -1));
+
+        jTextField1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jTextField1ActionPerformed(evt);
+            }
         });
-        espera.setRepeats(false);
-        espera.start();
+        jPanel1.add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(56, 107, 271, -1));
+
+        jTextField2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jTextField2ActionPerformed(evt);
+            }
+        });
+        jPanel1.add(jTextField2, new org.netbeans.lib.awtextra.AbsoluteConstraints(56, 175, 271, -1));
+
+        jButton1.setBackground(new java.awt.Color(37, 99, 235));
+        jButton1.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
+        jButton1.setForeground(new java.awt.Color(255, 255, 255));
+        jButton1.setText("iniciar sesion");
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+        jPanel1.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(56, 221, 271, 37));
+
+        jLabel5.setFont(new java.awt.Font("SansSerif", 0, 10)); // NOI18N
+        jLabel5.setForeground(new java.awt.Color(100, 116, 139));
+        jLabel5.setText("© 2026 Hotel Lux");
+        jPanel1.add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(149, 296, -1, -1));
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, 394, Short.MAX_VALUE)
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, 323, Short.MAX_VALUE)
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
+        jTextField2.requestFocusInWindow();
+    }//GEN-LAST:event_jTextField1ActionPerformed
+
+    private void jTextField2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField2ActionPerformed
+        ejecutarLogin();
+    }//GEN-LAST:event_jTextField2ActionPerformed
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        ejecutarLogin();
+    }//GEN-LAST:event_jButton1ActionPerformed
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        try {
+            UIManager.setLookAndFeel(new FlatLightLaf());
+        } catch (Throwable ignored) {
+        }
+        EventQueue.invokeLater(() -> {
+            if (!ArranqueBD.asegurarConexion(null)) {
+                System.exit(0);
+            }
+            new VentanaLogin().setVisible(true);
+        });
     }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton jButton1;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JTextField jTextField1;
+    private javax.swing.JPasswordField jTextField2;
+    // End of variables declaration//GEN-END:variables
 }

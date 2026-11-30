@@ -7,6 +7,9 @@ public abstract class HabitacionFactory {
 
     public abstract Habitacion crearHabitacion(String codigo, int piso);
 
+    /** Crea la habitación de este tipo con los datos guardados en MySQL (capacidad, tarifa y estado propios). */
+    public abstract Habitacion reconstruirHabitacion(String codigo, int piso, int capacidad, double precioBase, String estado);
+
     /** Normaliza el código y delega la creación en crearHabitacion(). */
     public Habitacion registrarHabitacion(String codigo, int piso) {
         if (codigo == null || codigo.isBlank()) {

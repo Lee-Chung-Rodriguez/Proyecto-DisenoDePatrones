@@ -17,6 +17,11 @@ public class BilleteraDigitalAdapter implements ProcesadorPago {
     }
 
     @Override
+    public String getMedio() {
+        return "BILLETERA";
+    }
+
+    @Override
     public ResultadoPago pagar(double monto, String referencia) {
         String respuesta = billetera.transferir(celular, monto);
         if (respuesta.startsWith("OK-")) {

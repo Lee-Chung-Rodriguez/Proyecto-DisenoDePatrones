@@ -1,49 +1,46 @@
 package hotel.solid.srp;
 
+import hotel.comun.Factura;
+import hotel.comun.Liquidacion;
 import hotel.comun.Reserva;
+import hotel.comun.ResultadoPago;
+import hotel.repositorio.PagoRepositorio;
 import hotel.singleton.ConfiguracionHotel;
 import hotel.solid.isp.Facturacion;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
 
-/** SRP: gestiona la facturación; el IGV se toma de ConfiguracionHotel. */
+/** SRP: gestiona importes, cobros rechazados y consulta de facturas; el IGV se toma de ConfiguracionHotel. */
 public class Caja implements Facturacion {
 
-    private final List<String> facturas = new ArrayList<>();
+    private final PagoRepositorio pagos;
 
-    /** Factura al precio base de la habitación. */
-    @Override
-    public void generarFactura(Reserva r) {
-        generarFactura(r, r.getHabitacion().getPrecioBase() * r.getNumeroNoches());
+    public Caja(PagoRepositorio pagos) {
+        if (pagos == null) {
+            throw new IllegalArgumentException("El repositorio de pagos es obligatorio.");
+        }
+        this.pagos = pagos;
     }
 
-    /** Factura sobre un subtotal ya calculado (por ejemplo con una ReglaPrecio). */
-    public void generarFactura(Reserva r, double subtotal) {
-        if (r == null) {
-            throw new IllegalArgumentException("La reserva es obligatoria.");
-        }
+    /** Subtotal + IGV de la configuración vigente, redondeados a céntimos. */
+    public Liquidacion liquidar(double subtotal) {
         if (subtotal < 0) {
             throw new IllegalArgumentException("El subtotal no puede ser negativo.");
         }
-        ConfiguracionHotel cfg = ConfiguracionHotel.getInstancia();
-        double igv = redondear(subtotal * cfg.getTasaIGV());
-        double total = redondear(subtotal + igv);
-        String numero = String.format("F001-%04d", facturas.size() + 1);
-        facturas.add(String.format(Locale.US,
-                "%s | %s | Reserva %s | Cliente: %s | %d noches | Subtotal %s %.2f | IGV %.2f | Total %s %.2f",
-                numero, cfg.getNombreHotel(), r.getId(), r.getCliente().getNombre(),
-                r.getNumeroNoches(), cfg.getMoneda(), redondear(subtotal), igv, cfg.getMoneda(), total));
+        double igv = redondear(subtotal * ConfiguracionHotel.getInstancia().getTasaIGV());
+        return new Liquidacion(redondear(subtotal), igv, redondear(subtotal + igv));
     }
 
     public double calcularTotalConIGV(double subtotal) {
-        double igv = subtotal * ConfiguracionHotel.getInstancia().getTasaIGV();
-        return redondear(subtotal + igv);
+        return liquidar(subtotal).getTotal();
     }
 
-    public List<String> getFacturas() {
-        return Collections.unmodifiableList(facturas);
+    /** Deja constancia en MySQL de un cobro rechazado; el huésped sigue alojado. */
+    public void registrarCobroRechazado(Reserva r, double monto, String medio, ResultadoPago resultado) {
+        pagos.registrar(r.getId(), monto, medio, resultado);
+    }
+
+    @Override
+    public Factura consultarFactura(Reserva r) {
+        return pagos.buscarFactura(r.getId());
     }
 
     private static double redondear(double valor) {

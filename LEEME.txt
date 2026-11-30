@@ -1,37 +1,102 @@
 SISTEMA DE GESTIÓN DE HOSPEDAJE PARA UN HOTEL - Diseño de Patrones
+=====================================================================
+Proyecto NetBeans (Ant), Java Swing + FlatLaf, JDK 21. Persistencia real en MySQL 8.0.16 o superior
+(JDBC, PreparedStatement, transacciones). No existe modo memoria: si MySQL no responde, el sistema
+informa el error y permite Reintentar o Cerrar.
 
-Proyecto NetBeans (Ant), Java 24, código en src/.
+ESTADO DE VERIFICACIÓN (leer primero)
+  Verificado: el proyecto compila con JDK 21 (--release 21); 49 pruebas sin base de datos pasan
+  (hash de claves, permisos, coherencia del SQL con el código, patrones); los 7 paneles se crean sin errores.
+  NO verificado contra MySQL real: la ejecución del script SQL, el inicio de sesión real, y los flujos de
+  reservas, check-in/out, pagos y administración. La lista para comprobarlo está en docs/PRUEBAS_MYSQL.md.
 
-EJECUTAR
-  Abrir la carpeta como proyecto en NetBeans y ejecutar (clase principal: hotel.vista.VentanaPrincipal).
-  Usuarios de prueba (modo memoria o MySQL): admin / admin123  y  recepcion / recepcion123
+PUESTA EN MARCHA
+  1. Ejecutar sql/hotel_hospedaje.sql en MySQL (Workbench o consola: mysql -u root -p < sql/hotel_hospedaje.sql).
+     Si ya existía una base con el esquema antiguo, quitar el comentario de la línea
+     "DROP DATABASE IF EXISTS hotel_hospedaje;" al inicio del script (borra los datos).
+     El script crea tablas, relaciones, datos de prueba, procedimientos y la cuenta hotel_app.
+  2. Copiar config/hotel.properties.example como config/hotel.properties y completar host, puerto, base,
+     usuario y clave (cambie la clave de ejemplo de hotel_app en MySQL y en este archivo).
+     Alternativas con mayor prioridad: variables HOTEL_DB_HOST/PORT/NAME/USER/PASSWORD o -Dhotel.db.user=...
+     No hay credenciales en el código y config/hotel.properties está en .gitignore.
+  3. Abrir la carpeta como proyecto en NetBeans y ejecutar (clase principal hotel.vista.VentanaLogin).
+     Opcional: probar la conexión con hotel.database.PruebaConexion (Run File).
+  Las librerías (FlatLaf, AbsoluteLayout, MySQL Connector/J 8.3.0) están en lib/.
 
-MODOS DE DATOS (casilla en la pantalla de acceso)
-  Sin marcar: reservas y usuarios en memoria, no necesita base de datos.
-  "Usar base de datos MySQL":
-    1. Ejecutar sql/hotel_hospedaje.sql en MySQL Workbench.
-    2. Poner el usuario y la clave de MySQL en src/hotel/database/AccesoDB.java.
-    3. Probar con hotel.database.PruebaConexion (Run File).
-    El driver está en lib/ y ya está en el classpath del proyecto.
+USUARIOS DE PRUEBA (cambiar antes de un uso real)
+  admin      / Admin2026!      Rol ADMIN      Todos los permisos (24), incluye configuración y usuarios.
+  recepcion  / Recepcion2026!  Rol RECEPCION  Operación diaria (17): reservas (ver, crear, modificar,
+                                              cancelar), check-in/out, clientes, estado de habitaciones,
+                                              servicios (contratar), pagos (ver y cobrar), consulta de
+                                              categorías, paquetes y configuración. No gestiona catálogos,
+                                              configuración ni usuarios.
+  consulta   / Consulta2026!   Rol CONSULTA   Solo lectura (permisos *_VER): no puede crear, modificar,
+                                              cobrar ni administrar; esas acciones salen deshabilitadas.
+  Las contraseñas se guardan con PBKDF2-HMAC-SHA256 (210 000 iteraciones y sal por usuario).
+  Los permisos se aplican en tres niveles: pestañas y botones, repositorios Java (usuario.exigir) y la
+  base de datos (fn_tiene_permiso dentro de los procedimientos que escriben).
 
-PAQUETES (cada patrón en el suyo)
-  hotel.comun          clases generales: Habitacion, Cliente, Reserva, ResultadoPago
-  hotel.solid          isp, srp, ocp, dip (principios SOLID)
-  hotel.singleton      ConfiguracionHotel
-  hotel.prototype      PaqueteEstadia, CatalogoPaquetes
-  hotel.factory        HabitacionFactory y fábricas concretas
-  hotel.abstractfactory  categorías Económica, Familiar y Premium
-  hotel.builder        ReservaBuilder, DirectorReservas
-  hotel.adapter        pagos con tarjeta y billetera digital
-  hotel.facade         HotelFacade
-  hotel.decorator      servicios extra sobre la estadía
-  hotel.composite      estructura del hotel (pisos y habitaciones)
-  hotel.database       conexión a MySQL
-  hotel.seguridad      login y usuarios
-  hotel.vista          ventana de acceso, ventana principal y un panel por módulo
+BASE DE DATOS (15 tablas)
+  Seguridad: roles, permisos, rol_permiso, usuarios.
+  Catálogos: tipos_habitacion, categorias, servicios, paquetes, paquete_servicio, configuracion.
+  Operación: clientes, habitaciones, reservas (CONFIRMADA, EN_CURSO, FINALIZADA, CANCELADA),
+             reserva_servicio, pagos (APROBADO/RECHAZADO), facturas. Correlativos en la tabla control.
+  Procedimientos: sp_Usuario_Autenticar/Permisos/RegistrarAcceso, sp_GenerarCorrelativo, sp_Reserva_Crear,
+  Modificar, Cancelar, CheckIn y CheckOut (el check-out registra pago, estado, habitación y factura en una
+  sola transacción).
 
-PESTAÑAS Y PATRÓN QUE EJECUTAN
-  Reservas: Builder + Facade (+ tarifas, OCP)   Habitaciones: Factory Method + Composite
-  Categorías: Abstract Factory                  Paquetes: Prototype
-  Servicios: Decorator                          Pagos: Adapter
-  Configuración: Singleton
+CÓMO SE USA CADA PESTAÑA (se muestran solo las permitidas)
+  Reservas       Builder + Facade (+ tarifas OCP). Crear, modificar, cancelar, check-in, check-out con cobro,
+                 factura.
+  Habitaciones   Factory Method + Composite. Registrar o actualizar habitación, cambiar estado
+                 (LIMPIEZA/MANTENIMIENTO/LIBRE; OCUPADA solo por check-in). Muestra hasta 9 tarjetas.
+  Categorías     Abstract Factory. Armar alojamiento y calcular penalidad; el administrador gestiona categorías.
+  Paquetes       Prototype. Clonar una plantilla de la base, ajustarla y guardarla.
+  Servicios      Decorator. Calcular costo y contratar servicios a una reserva (precios desde la base).
+  Pagos          Adapter. Cobro con tarjeta o billetera (pasarela simulada); cada intento queda registrado.
+  Configuración  Singleton. Datos del hotel (IGV, horas, moneda) y administración de usuarios.
+
+PAQUETES JAVA (cada patrón en su propio paquete; lo compartido aparte)
+  hotel.comun            Clases compartidas por varios patrones (Habitacion, Reserva, Cliente, Factura, ...)
+  hotel.singleton        ConfiguracionHotel
+  hotel.prototype        PaqueteEstadia, CatalogoPaquetes
+  hotel.factory          HabitacionFactory y fábricas concretas (Factory Method)
+  hotel.abstractfactory  Fábricas de categorías, kits, políticas, FabricaCategorias
+  hotel.builder          ReservaBuilder y DirectorReservas
+  hotel.adapter          PasarelaTarjetaAdapter, BilleteraDigitalAdapter, ServicioCobros
+  hotel.facade           HotelFacade
+  hotel.decorator        EstadiaBasica y decoradores de servicios
+  hotel.composite        AreaHotel, NodoHabitacion
+  hotel.solid.isp/srp/ocp/dip  Principios SOLID (DIP: ReservaRepository / ReservaRepositorySQL)
+  hotel.repositorio      Acceso a datos MySQL (clientes, habitaciones, servicios, pagos, categorías, paquetes,
+                         configuración)
+  hotel.seguridad        Login, permisos, hash de claves, administración de usuarios
+  hotel.database         Conexión JDBC y configuración
+  hotel.vista            Formularios Swing (NetBeans GUI Builder, .form) y paneles
+
+REPORTES (JasperReports)
+  Pestaña Reportes (permiso REPORTE_VER: ADMIN y RECEPCION; CONSULTA también, por ser de solo lectura).
+  Diez reportes (lista en src/hotel/reportes/ReporteHotel.java): reservas, factura, llegadas y salidas del día,
+  ocupación, pagos, ingresos por medio de pago, servicios extra, cancelaciones y estado de habitaciones.
+  Los PDF se guardan en
+  C:\Users\<usuario>\HotelReportes. Plantillas: src/hotel/reportes/*.jrxml (se editan con JasperSoft Studio).
+  Librerías: JasperReports 6.x y sus dependencias están en lib/ (copiar todos los .jar; incluye ecj).
+  Si la base ya existía, volver a ejecutar sql/hotel_hospedaje.sql (usa INSERT IGNORE) o insertar a mano:
+    INSERT INTO permisos (codigo, descripcion) VALUES ('REPORTE_VER','Generar reportes en PDF');
+    INSERT INTO rol_permiso SELECT r.id_rol, p.id_permiso FROM roles r JOIN permisos p ON p.codigo='REPORTE_VER'
+      WHERE r.nombre IN ('ADMIN','RECEPCION','CONSULTA');
+
+PRUEBAS
+  Sin MySQL (49 pruebas):
+    mkdir -p build/pruebas
+    javac -encoding UTF-8 -cp "build/classes:lib/*" -d build/pruebas test/hotel/pruebas/PruebasSinBD.java
+    java -cp "build/pruebas:build/classes:lib/*" hotel.pruebas.PruebasSinBD sql/hotel_hospedaje.sql
+    (en Windows use ; en lugar de : en el classpath; compile antes el proyecto con Clean and Build)
+  Con MySQL: seguir docs/PRUEBAS_MYSQL.md (pendiente de ejecutar).
+
+LIMITACIONES CONOCIDAS
+  * La pasarela de pago es simulada. Si aprueba el cobro y la base falla al registrar la salida, se muestra
+    el error y el cobro simulado queda sin registro.
+  * La vista de habitaciones tiene 9 tarjetas fijas (diseño original); las demás se ven en Reservas.
+  * El subtotal del check-out incluye los servicios contratados (cambio respecto al diseño original).
+  * Los diagramas UML están solo como código PlantUML en docs/uml/ (v3 es el vigente).

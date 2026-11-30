@@ -1,17 +1,22 @@
 package hotel.vista;
 
 import hotel.prototype.PaqueteEstadia;
+import hotel.seguridad.Permiso;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSpinner;
 import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 
-/** Pestaña Paquetes: Prototype (clonar una plantilla, ajustarla y comprobar que la original no cambia). */
+/**
+ * Pestaña Paquetes: Prototype (clonar una plantilla, ajustarla y comprobar que la original no cambia).
+ * Las plantillas viven en MySQL (paquetes / paquete_servicio); los servicios deben existir en el catálogo.
+ */
 public final class PanelPaquetes extends PanelModulo {
 
     private final JComboBox<String> cmbClave = new JComboBox<>();
@@ -19,6 +24,8 @@ public final class PanelPaquetes extends PanelModulo {
     private final JSpinner spnDescuento = new JSpinner(new SpinnerNumberModel(0, 0, 100, 1));
     private final JTextField txtServicio = new JTextField(16);
     private final JTextField txtNuevaClave = new JTextField("MI_PAQUETE", 12);
+    private final JButton btnGuardar = new JButton("Guardar en el catálogo");
+    private final JButton btnEliminar = new JButton("Eliminar plantilla seleccionada");
     private PaqueteEstadia clon;
 
     public PanelPaquetes(ContextoHotel ctx) {
@@ -29,18 +36,23 @@ public final class PanelPaquetes extends PanelModulo {
         fila(f, null, botones(btnClonar));
         fila(f, "Noches del clon:", spnNoches);
         fila(f, "Descuento del clon (%):", spnDescuento);
-        fila(f, "Servicio a agregar:", txtServicio);
+        fila(f, "Servicio a agregar (nombre del catálogo):", txtServicio);
         JButton btnAplicar = new JButton("Aplicar cambios al clon");
         fila(f, null, botones(btnAplicar));
         fila(f, "Guardar clon como plantilla:", txtNuevaClave);
-        JButton btnGuardar = new JButton("Guardar en el catálogo");
-        fila(f, null, botones(btnGuardar));
+        fila(f, null, botones(btnGuardar, btnEliminar));
         agregarFormulario(f);
 
+        boolean gestiona = puede(Permiso.PAQUETE_GESTIONAR);
+        btnGuardar.setEnabled(gestiona);
+        btnEliminar.setEnabled(gestiona);
         btnClonar.addActionListener(e -> ejecutar(this::clonar));
         btnAplicar.addActionListener(e -> ejecutar(this::aplicar));
         btnGuardar.addActionListener(e -> ejecutar(this::guardar));
-        actualizar();
+        btnEliminar.addActionListener(e -> ejecutar(this::eliminar));
+        if (puede(Permiso.PAQUETE_VER)) {
+            ejecutar(this::actualizar);
+        }
         mostrar("Elija una plantilla y presione Obtener clon.");
     }
 
@@ -51,6 +63,10 @@ public final class PanelPaquetes extends PanelModulo {
 
     @Override
     public void actualizar() {
+        if (!puede(Permiso.PAQUETE_VER)) {
+            return;
+        }
+        ctx.getCatalogoPaquetes().recargar();
         List<String> claves = new ArrayList<>(ctx.getCatalogoPaquetes().getClaves());
         Collections.sort(claves);
         recargar(cmbClave, claves);
@@ -92,7 +108,19 @@ public final class PanelPaquetes extends PanelModulo {
         ctx.getCatalogoPaquetes().registrar(clave, clon);
         actualizar();
         cmbClave.setSelectedItem(clave);
-        mostrar("Plantilla " + clave + " guardada en el catálogo (se guardó una copia del clon).");
+        mostrar("Plantilla " + clave + " guardada en la base de datos (se guardó una copia del clon).");
+    }
+
+    private void eliminar() {
+        String clave = claveElegida();
+        if (JOptionPane.showConfirmDialog(this, "¿Eliminar la plantilla " + clave + "?", "Confirmar",
+                JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return;
+        }
+        ctx.getCatalogoPaquetes().eliminar(clave);
+        clon = null;
+        actualizar();
+        mostrar("Plantilla " + clave + " eliminada.");
     }
 
     private void mostrarComparacion() {

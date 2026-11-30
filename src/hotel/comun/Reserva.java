@@ -6,6 +6,11 @@ import java.time.temporal.ChronoUnit;
 /** Reserva inmutable; valida fechas y capacidad al construirse. */
 public class Reserva {
 
+    public static final String ESTADO_CONFIRMADA = "CONFIRMADA";
+    public static final String ESTADO_EN_CURSO = "EN_CURSO";
+    public static final String ESTADO_FINALIZADA = "FINALIZADA";
+    public static final String ESTADO_CANCELADA = "CANCELADA";
+
     private final String id;
     private final Cliente cliente;
     private final Habitacion habitacion;
@@ -13,10 +18,18 @@ public class Reserva {
     private final LocalDate fechaSalida;
     private final int numeroHuespedes;
     private final String solicitudEspecial;
+    private final String estado;
 
     public Reserva(String id, Cliente cliente, Habitacion habitacion,
                    LocalDate fechaEntrada, LocalDate fechaSalida,
                    int numeroHuespedes, String solicitudEspecial) {
+        this(id, cliente, habitacion, fechaEntrada, fechaSalida, numeroHuespedes, solicitudEspecial, ESTADO_CONFIRMADA);
+    }
+
+    /** Reserva con estado explícito (la que se lee de MySQL). */
+    public Reserva(String id, Cliente cliente, Habitacion habitacion,
+                   LocalDate fechaEntrada, LocalDate fechaSalida,
+                   int numeroHuespedes, String solicitudEspecial, String estado) {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("El id de la reserva es obligatorio.");
         }
@@ -43,6 +56,7 @@ public class Reserva {
         this.fechaSalida = fechaSalida;
         this.numeroHuespedes = numeroHuespedes;
         this.solicitudEspecial = solicitudEspecial == null ? "" : solicitudEspecial;
+        this.estado = estado == null || estado.isBlank() ? ESTADO_CONFIRMADA : estado;
     }
 
     public String getId() {
@@ -71,6 +85,16 @@ public class Reserva {
 
     public String getSolicitudEspecial() {
         return solicitudEspecial;
+    }
+
+    public String getEstado() {
+        return estado;
+    }
+
+    /** Copia de la reserva con el id que asignó MySQL (el Builder entrega un id provisional). */
+    public Reserva conId(String nuevoId) {
+        return new Reserva(nuevoId, cliente, habitacion, fechaEntrada, fechaSalida,
+                numeroHuespedes, solicitudEspecial, estado);
     }
 
     public int getNumeroNoches() {

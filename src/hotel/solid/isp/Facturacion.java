@@ -1,9 +1,11 @@
 package hotel.solid.isp;
 
+import hotel.comun.Factura;
 import hotel.comun.Reserva;
 
-/** ISP: interfaz solo para emitir facturas. */
+/** ISP: interfaz solo para consultar facturas (la factura se emite al registrar la salida). */
 public interface Facturacion {
 
-    void generarFactura(Reserva r);
+    /** @return la factura de la reserva o null si aún no se hizo el check-out. */
+    Factura consultarFactura(Reserva r);
 }

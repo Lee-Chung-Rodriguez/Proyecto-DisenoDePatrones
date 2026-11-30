@@ -8,8 +8,13 @@ public abstract class Habitacion {
     private final int piso;
     private final int capacidad;
     private final double precioBase;
+    private String estado = "LIBRE";
 
     protected Habitacion(String codigo, String tipo, int piso, int capacidad, double precioBase) {
+        this(codigo, tipo, piso, capacidad, precioBase, "LIBRE");
+    }
+
+    protected Habitacion(String codigo, String tipo, int piso, int capacidad, double precioBase, String estado) {
         if (codigo == null || codigo.isBlank()) {
             throw new IllegalArgumentException("El código de la habitación es obligatorio.");
         }
@@ -30,6 +35,7 @@ public abstract class Habitacion {
         this.piso = piso;
         this.capacidad = capacidad;
         this.precioBase = precioBase;
+        this.estado = (estado != null && !estado.isBlank()) ? estado.toUpperCase().trim() : "LIBRE";
     }
 
     public String getCodigo() {
@@ -50,6 +56,14 @@ public abstract class Habitacion {
 
     public double getPrecioBase() {
         return precioBase;
+    }
+
+    public String getEstado() {
+        return (estado != null) ? estado : "LIBRE";
+    }
+
+    public void setEstado(String estado) {
+        this.estado = (estado != null && !estado.isBlank()) ? estado.toUpperCase().trim() : "LIBRE";
     }
 
     @Override

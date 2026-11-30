@@ -1,80 +1,251 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
 package hotel.vista;
 
+import com.formdev.flatlaf.FlatLightLaf;
 import hotel.facade.HotelFacade;
-import java.awt.BorderLayout;
+import hotel.seguridad.Permiso;
+import java.awt.Component;
 import java.awt.Dimension;
-import javax.swing.BorderFactory;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JMenuItem;
-import javax.swing.JTabbedPane;
+import java.util.function.Supplier;
+import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
-/** Ventana principal: un solo JFrame con una pestaña por módulo; cada pestaña ejecuta un patrón en vivo. */
-public class VentanaPrincipal extends JFrame {
+/**
+ * Ventana Principal del Sistema creada con NetBeans GUI Builder.
+ * Reemplazo directo de VentanaPrincipal1 (renombrada a VentanaPrincipal).
+ * Conecta los módulos mediante el contenedor ContextoHotel y ejecuta los patrones GoF.
+ * 
+ * @author User
+ */
+public class VentanaPrincipal extends javax.swing.JFrame {
 
-    private final JTabbedPane pestanas = new JTabbedPane();
-    private final HotelFacade fachada;
+    private final ContextoHotel ctx;
 
+    /**
+     * Constructor por defecto para vista previa en diseñador.
+     */
+    public VentanaPrincipal() {
+        this(ContextoHotel.paraDisenador());
+    }
+
+    /**
+     * Constructor con inyección de contexto.
+     * @param ctx Contexto que comparte fachada, usuario y repositorios.
+     */
     public VentanaPrincipal(ContextoHotel ctx) {
-        this.fachada = ctx.getFachada();
-        setTitle("Sistema de Gestión de Hospedaje - " + ctx.getHotel().getNombre());
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setMinimumSize(new Dimension(900, 640));
-        setSize(1000, 700);
-        setLocationRelativeTo(null);
-
-        JLabel cabecera = new JLabel("  Usuario: " + ctx.getUsuario().getNombre()
-                + " (" + ctx.getUsuario().getRol() + ")   |   Datos: " + ctx.getModoDatos());
-        cabecera.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
-        add(cabecera, BorderLayout.NORTH);
-
-        PanelModulo[] paneles = {
-            new PanelReservas(ctx), new PanelHabitaciones(ctx), new PanelCategorias(ctx),
-            new PanelPaquetes(ctx), new PanelServicios(ctx), new PanelPagos(ctx), new PanelConfiguracion(ctx)
-        };
-        for (PanelModulo p : paneles) {
-            pestanas.addTab(p.getTitulo(), p);
+        initComponents();
+        if (ctx == null) {
+            throw new IllegalArgumentException("La ventana principal requiere el contexto de una sesión autenticada.");
         }
-        pestanas.addChangeListener(e -> ((PanelModulo) pestanas.getSelectedComponent()).actualizar());
-        add(pestanas, BorderLayout.CENTER);
+        this.ctx = ctx;
+        conectarModulos();
+    }
 
-        JMenuBar barra = new JMenuBar();
-        JMenu sesion = new JMenu("Sesión");
-        JMenuItem cerrar = new JMenuItem("Cerrar sesión");
-        JMenuItem salir = new JMenuItem("Salir");
-        cerrar.addActionListener(e -> {
-            dispose();
-            new VentanaLogin().setVisible(true);
+    private void conectarModulos() {
+        setTitle("Sistema de Gestión de Hospedaje - " + ctx.getHotel().getNombre());
+        jLabel2.setText("Sesión activa: " + ctx.getUsuario().getNombre());
+        jLabel3.setText(" [" + ctx.getUsuario().getRol() + "] | Datos: MySQL");
+
+        // Conectar los paneles funcionales de cada patrón a las pestañas diseñadas
+        jTabbedPane13.removeAll();
+
+        // Solo se crean las pestañas que el perfil autenticado puede ver (permisos leídos de MySQL).
+        agregarPestana(Permiso.RESERVA_VER, () -> new PanelReservas(ctx));
+        agregarPestana(Permiso.HABITACION_VER, () -> new PanelHabitaciones(ctx));
+        agregarPestana(Permiso.CATEGORIA_VER, () -> new PanelCategorias(ctx));
+        agregarPestana(Permiso.PAQUETE_VER, () -> new PanelPaquetes(ctx));
+        agregarPestana(Permiso.SERVICIO_VER, () -> new PanelServicios(ctx));
+        agregarPestana(Permiso.PAGO_VER, () -> new PanelPagos(ctx));
+        agregarPestana(Permiso.REPORTE_VER, () -> new PanelReportes(ctx));
+        agregarPestana(Permiso.CONFIG_VER, () -> new PanelConfiguracion(ctx));
+
+        jTabbedPane13.addChangeListener(e -> {
+            Component c = jTabbedPane13.getSelectedComponent();
+            if (c instanceof PanelModulo) {
+                ((PanelModulo) c).actualizar();
+            }
         });
-        salir.addActionListener(e -> System.exit(0));
-        sesion.add(cerrar);
-        sesion.add(salir);
-        barra.add(sesion);
-        setJMenuBar(barra);
+
+        setMinimumSize(new Dimension(950, 680));
+        pack();
+        setLocationRelativeTo(null);
+    }
+
+    private void agregarPestana(Permiso permiso, Supplier<PanelModulo> fabrica) {
+        if (ctx.getUsuario().tiene(permiso)) {
+            PanelModulo p = fabrica.get();
+            jTabbedPane13.addTab(p.getTitulo(), p);
+        }
     }
 
     public HotelFacade getFachada() {
-        return fachada;
+        return ctx.getFachada();
     }
 
     public void iniciar() {
         setVisible(true);
     }
 
-    public static void main(String[] args) {
-        try {
-            for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (Exception e) {
+    private void accionCerrarSesion() {
+        int resp = JOptionPane.showConfirmDialog(this, "¿Está seguro de cerrar la sesión activa?", "Cerrar Sesión", JOptionPane.YES_NO_OPTION);
+        if (resp == JOptionPane.YES_OPTION) {
+            dispose();
+            SwingUtilities.invokeLater(() -> new VentanaLogin().setVisible(true));
         }
-        SwingUtilities.invokeLater(() -> new VentanaLogin().setVisible(true));
     }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        jPanel1 = new javax.swing.JPanel();
+        jPanel2 = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        jButton2 = new javax.swing.JButton();
+        jLabel3 = new javax.swing.JLabel();
+        jTabbedPane13 = new javax.swing.JTabbedPane();
+        jTabbedPane14 = new javax.swing.JTabbedPane();
+        jTabbedPane15 = new javax.swing.JTabbedPane();
+        jTabbedPane16 = new javax.swing.JTabbedPane();
+        jTabbedPane17 = new javax.swing.JTabbedPane();
+        jTabbedPane18 = new javax.swing.JTabbedPane();
+        jTabbedPane19 = new javax.swing.JTabbedPane();
+        jTabbedPane20 = new javax.swing.JTabbedPane();
+        jTabbedPane21 = new javax.swing.JTabbedPane();
+        jTabbedPane22 = new javax.swing.JTabbedPane();
+        jTabbedPane23 = new javax.swing.JTabbedPane();
+        jTabbedPane24 = new javax.swing.JTabbedPane();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        jPanel1.setLayout(new java.awt.BorderLayout());
+
+        jPanel2.setBackground(new java.awt.Color(15, 23, 42));
+
+        jLabel1.setFont(new java.awt.Font("SansSerif", 1, 16)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel1.setText("🏨  HOTEL LUX");
+
+        jLabel2.setBackground(new java.awt.Color(255, 255, 255));
+        jLabel2.setFont(new java.awt.Font("SansSerif", 0, 12)); // NOI18N
+        jLabel2.setForeground(new java.awt.Color(226, 232, 240));
+        jLabel2.setText("Sesion activa: ");
+
+        jButton2.setBackground(new java.awt.Color(239, 68, 68));
+        jButton2.setForeground(new java.awt.Color(255, 255, 255));
+        jButton2.setText("🚪 Cerrar Sesión");
+        jButton2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton2ActionPerformed(evt);
+            }
+        });
+
+        jLabel3.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel3.setText("jLabel3");
+
+        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
+        jPanel2.setLayout(jPanel2Layout);
+        jPanel2Layout.setHorizontalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabel1)
+                .addGap(36, 36, 36)
+                .addComponent(jLabel2)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 303, Short.MAX_VALUE)
+                .addComponent(jLabel3)
+                .addGap(139, 139, 139)
+                .addComponent(jButton2)
+                .addContainerGap())
+        );
+        jPanel2Layout.setVerticalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel1)
+                    .addComponent(jLabel2)
+                    .addComponent(jButton2)
+                    .addComponent(jLabel3))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        jPanel1.add(jPanel2, java.awt.BorderLayout.NORTH);
+
+        jTabbedPane13.addTab("Reservas", jTabbedPane14);
+        jTabbedPane13.addTab("Habitaciones", jTabbedPane15);
+        jTabbedPane13.addTab("Categorias", jTabbedPane16);
+        jTabbedPane13.addTab("Paquetes", jTabbedPane17);
+        jTabbedPane13.addTab("Servicios", jTabbedPane18);
+        jTabbedPane13.addTab("Pagos", jTabbedPane19);
+        jTabbedPane13.addTab("Reportes", jTabbedPane20);
+        jTabbedPane13.addTab("Estados", jTabbedPane21);
+        jTabbedPane13.addTab("Historial", jTabbedPane22);
+        jTabbedPane13.addTab("Usuarios", jTabbedPane23);
+        jTabbedPane13.addTab("Configuracion", jTabbedPane24);
+
+        jPanel1.add(jTabbedPane13, java.awt.BorderLayout.CENTER);
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 495, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+        accionCerrarSesion();
+    }//GEN-LAST:event_jButton2ActionPerformed
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        try {
+            UIManager.setLookAndFeel(new FlatLightLaf());
+        } catch (Throwable ignored) {
+        }
+
+        java.awt.EventQueue.invokeLater(() -> new VentanaLogin().setVisible(true));
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton jButton2;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JTabbedPane jTabbedPane13;
+    private javax.swing.JTabbedPane jTabbedPane14;
+    private javax.swing.JTabbedPane jTabbedPane15;
+    private javax.swing.JTabbedPane jTabbedPane16;
+    private javax.swing.JTabbedPane jTabbedPane17;
+    private javax.swing.JTabbedPane jTabbedPane18;
+    private javax.swing.JTabbedPane jTabbedPane19;
+    private javax.swing.JTabbedPane jTabbedPane20;
+    private javax.swing.JTabbedPane jTabbedPane21;
+    private javax.swing.JTabbedPane jTabbedPane22;
+    private javax.swing.JTabbedPane jTabbedPane23;
+    private javax.swing.JTabbedPane jTabbedPane24;
+    // End of variables declaration//GEN-END:variables
 }

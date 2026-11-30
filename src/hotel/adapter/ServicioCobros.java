@@ -26,6 +26,11 @@ public class ServicioCobros {
         return procesador.pagar(monto, r.getId());
     }
 
+    /** Medio de pago activo (TARJETA o BILLETERA). */
+    public String getMedio() {
+        return procesador.getMedio();
+    }
+
     private static ProcesadorPago validar(ProcesadorPago procesador) {
         if (procesador == null) {
             throw new IllegalArgumentException("El procesador de pago es obligatorio.");

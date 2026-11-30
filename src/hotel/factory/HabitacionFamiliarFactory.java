@@ -10,4 +10,9 @@ public class HabitacionFamiliarFactory extends HabitacionFactory {
     public Habitacion crearHabitacion(String codigo, int piso) {
         return new HabitacionFamiliar(codigo, piso);
     }
+
+    @Override
+    public Habitacion reconstruirHabitacion(String codigo, int piso, int capacidad, double precioBase, String estado) {
+        return new HabitacionFamiliar(codigo, piso, capacidad, precioBase, estado);
+    }
 }

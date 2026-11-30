@@ -1,67 +1,67 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
+ */
 package hotel.vista;
 
 import hotel.comun.Cliente;
 import hotel.comun.Habitacion;
 import hotel.comun.Reserva;
+import hotel.comun.Factura;
 import hotel.comun.ResultadoPago;
+import hotel.seguridad.Permiso;
 import hotel.solid.ocp.PrecioConvenioCorporativo;
 import hotel.solid.ocp.PrecioPromocion;
 import hotel.solid.ocp.PrecioTemporadaAlta;
 import hotel.solid.ocp.ReglaPrecio;
+import java.awt.BorderLayout;
+import java.awt.Font;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JComboBox;
-import javax.swing.JPanel;
-import javax.swing.JSpinner;
-import javax.swing.JTextField;
+import javax.swing.JOptionPane;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.ListSelectionModel;
 import javax.swing.SpinnerNumberModel;
+import javax.swing.table.DefaultTableModel;
 
-/** Pestaña Reservas: Builder (reserva) + Facade (reservar, check-in, check-out) + tarifas (OCP). */
-public final class PanelReservas extends PanelModulo {
+/**
+ * Panel de Gestión de Reservas creado con NetBeans GUI Builder.
+ * Reemplazo directo de PanelReservas1 (renombrado a PanelReservas).
+ * Ejecuta los patrones Builder, Facade y tarifas OCP integrados con ContextoHotel y MySQL Stored Procedures.
+ * 
+ * @author User
+ */
+public class PanelReservas extends PanelModulo {
 
     private static final String[] TARIFAS = {
         "Estándar (precio base)", "Temporada alta (+30 %)", "Convenio corporativo (-15 %)", "Promoción (-10 %)"
     };
 
-    private final JTextField txtIdCliente = new JTextField("C001", 10);
-    private final JTextField txtNombre = new JTextField("Ana Torres", 18);
-    private final JCheckBox chkCorporativo = new JCheckBox("Cliente corporativo");
-    private final JComboBox<Habitacion> cmbHabitacion = new JComboBox<>();
-    private final JTextField txtEntrada = new JTextField(LocalDate.now().plusDays(1).toString(), 10);
-    private final JTextField txtSalida = new JTextField(LocalDate.now().plusDays(3).toString(), 10);
-    private final JSpinner spnHuespedes = new JSpinner(new SpinnerNumberModel(1, 1, 10, 1));
-    private final JTextField txtSolicitud = new JTextField(22);
-    private final JComboBox<String> cmbTarifa = new JComboBox<>(TARIFAS);
-    private final JComboBox<Reserva> cmbReserva = new JComboBox<>();
+    private DefaultTableModel modeloTabla;
+    private JButton btnModificar;
+    /** Copia de las reservas leídas de MySQL en la última actualización (solo para llenar la tabla). */
+    private final List<Reserva> reservas = new ArrayList<>();
 
+    /**
+     * Constructor por defecto para vista previa en NetBeans GUI Builder.
+     */
+    public PanelReservas() {
+        this(ContextoHotel.paraDisenador());
+    }
+
+    /**
+     * Constructor con inyección de contexto.
+     * @param ctx Contexto que comparte fachada, catálogo de habitaciones y repositorios.
+     */
     public PanelReservas(ContextoHotel ctx) {
         super(ctx);
-        JPanel f = nuevoFormulario();
-        fila(f, "Id del cliente:", txtIdCliente);
-        fila(f, "Nombre:", txtNombre);
-        fila(f, null, chkCorporativo);
-        fila(f, "Habitación:", cmbHabitacion);
-        fila(f, "Entrada (AAAA-MM-DD):", txtEntrada);
-        fila(f, "Salida (AAAA-MM-DD):", txtSalida);
-        fila(f, "Huéspedes:", spnHuespedes);
-        fila(f, "Solicitud especial:", txtSolicitud);
-        fila(f, "Tarifa activa:", cmbTarifa);
-        JButton btnReservar = new JButton("Reservar");
-        fila(f, null, botones(btnReservar));
-        fila(f, "Reserva:", cmbReserva);
-        JButton btnCheckIn = new JButton("Check-in");
-        JButton btnCheckOut = new JButton("Check-out y cobro");
-        fila(f, null, botones(btnCheckIn, btnCheckOut));
-        agregarFormulario(f);
-
-        cmbTarifa.addActionListener(e -> ejecutar(this::cambiarTarifa));
-        btnReservar.addActionListener(e -> ejecutar(this::reservar));
-        btnCheckIn.addActionListener(e -> ejecutar(this::checkIn));
-        btnCheckOut.addActionListener(e -> ejecutar(this::checkOut));
-        actualizar();
-        mostrar("Complete los datos y presione Reservar.");
+        initComponents();
+        configurarLayoutYComponentes();
     }
 
     @Override
@@ -69,15 +69,432 @@ public final class PanelReservas extends PanelModulo {
         return "Reservas";
     }
 
-    @Override
-    public void actualizar() {
-        recargar(cmbHabitacion, ctx.getHabitaciones());
-        recargar(cmbReserva, ctx.getReservasSesion());
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        jPanel1 = new javax.swing.JPanel();
+        jPanel2 = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        FechaEntrada = new javax.swing.JTextField();
+        nuHuesped = new javax.swing.JSpinner();
+        jLabel3 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        Habitacion = new javax.swing.JComboBox<>();
+        jLabel5 = new javax.swing.JLabel();
+        FechaSalida = new javax.swing.JTextField();
+        jLabel6 = new javax.swing.JLabel();
+        SolicitudEspecial = new javax.swing.JTextField();
+        jButton1 = new javax.swing.JButton();
+        jLabel7 = new javax.swing.JLabel();
+        Id_Cliente = new javax.swing.JTextField();
+        jCheckBox1 = new javax.swing.JCheckBox();
+        Cliente = new javax.swing.JTextField();
+        jLabel8 = new javax.swing.JLabel();
+        tarifario = new javax.swing.JComboBox<>();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jTable1 = new javax.swing.JTable();
+        jPanel3 = new javax.swing.JPanel();
+        jButton2 = new javax.swing.JButton();
+        jButton3 = new javax.swing.JButton();
+        jButton4 = new javax.swing.JButton();
+        jButton5 = new javax.swing.JButton();
+        jButton6 = new javax.swing.JButton();
+
+        jPanel1.setLayout(new java.awt.BorderLayout());
+
+        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder("Nuevas Reservas / Registro Express"));
+
+        jLabel1.setText("Cliente:");
+
+        jLabel2.setText("Fecha Entrada:");
+
+        FechaEntrada.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                FechaEntradaActionPerformed(evt);
+            }
+        });
+
+        jLabel3.setText("N° Huéspedes:");
+
+        jLabel4.setText("Habitación:");
+
+        Habitacion.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+
+        jLabel5.setText("Fecha Salida:");
+
+        jLabel6.setText("Solicitud Especial:");
+
+        jButton1.setBackground(new java.awt.Color(37, 99, 235));
+        jButton1.setFont(new java.awt.Font("SansSerif", 0, 12)); // NOI18N
+        jButton1.setForeground(new java.awt.Color(255, 255, 255));
+        jButton1.setText("💾 Guardar Reserva Completa");
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+
+        jLabel7.setText("Id Cliente");
+
+        jCheckBox1.setText("Cliente corporativo");
+
+        jLabel8.setText("Tarifario activo:");
+
+        tarifario.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+
+        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
+        jPanel2.setLayout(jPanel2Layout);
+        jPanel2Layout.setHorizontalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel2)
+                            .addComponent(jLabel1)
+                            .addComponent(jLabel7))
+                        .addGap(19, 19, 19))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
+                        .addComponent(jLabel3)
+                        .addGap(18, 18, 18)))
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addComponent(nuHuesped, javax.swing.GroupLayout.PREFERRED_SIZE, 218, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jButton1))
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(FechaEntrada, javax.swing.GroupLayout.PREFERRED_SIZE, 218, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                .addComponent(Cliente, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 217, Short.MAX_VALUE)
+                                .addComponent(jCheckBox1)
+                                .addComponent(Id_Cliente, javax.swing.GroupLayout.Alignment.LEADING)))
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel2Layout.createSequentialGroup()
+                                .addGap(86, 86, 86)
+                                .addComponent(jLabel8)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel6, javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(jLabel4, javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(jLabel5, javax.swing.GroupLayout.Alignment.TRAILING))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)))
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(Habitacion, 0, 280, Short.MAX_VALUE)
+                            .addComponent(FechaSalida)
+                            .addComponent(SolicitudEspecial)
+                            .addComponent(tarifario, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                .addContainerGap())
+        );
+        jPanel2Layout.setVerticalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel4)
+                            .addComponent(Habitacion, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel5)
+                            .addComponent(FechaSalida, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel6)
+                            .addComponent(SolicitudEspecial, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addGap(13, 13, 13)
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel7)
+                            .addComponent(Id_Cliente, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jCheckBox1)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(Cliente, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel1))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                .addComponent(FechaEntrada, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jLabel8)
+                                .addComponent(tarifario, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(jLabel2))))
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addGap(12, 12, 12)
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(nuHuesped, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel3)))
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(jButton1)))
+                .addContainerGap())
+        );
+
+        jPanel1.add(jPanel2, java.awt.BorderLayout.NORTH);
+
+        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null}
+            },
+            new String [] {
+                "ID Reserva", "Cliente", "Habitación", "Entrada", "Salida", "Noches", "Huéspedes", "Estado", "Total (S/)"
+            }
+        ));
+        jScrollPane1.setViewportView(jTable1);
+
+        jPanel1.add(jScrollPane1, java.awt.BorderLayout.CENTER);
+
+        jPanel3.setBorder(javax.swing.BorderFactory.createTitledBorder("Acciones sobre Reservas Seleccionada"));
+
+        jButton2.setBackground(new java.awt.Color(16, 185, 129));
+        jButton2.setFont(new java.awt.Font("SansSerif", 0, 12)); // NOI18N
+        jButton2.setForeground(new java.awt.Color(255, 255, 255));
+        jButton2.setText("🚪 Realizar Check-In");
+        jButton2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton2ActionPerformed(evt);
+            }
+        });
+
+        jButton3.setBackground(new java.awt.Color(248, 158, 11));
+        jButton3.setForeground(new java.awt.Color(255, 255, 255));
+        jButton3.setText("💳 Realizar Check-Out & Cobro");
+        jButton3.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton3ActionPerformed(evt);
+            }
+        });
+
+        jButton4.setText("❌ Cancelar Reserva");
+        jButton4.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton4ActionPerformed(evt);
+            }
+        });
+
+        jButton5.setBackground(new java.awt.Color(79, 70, 229));
+        jButton5.setForeground(new java.awt.Color(255, 255, 255));
+        jButton5.setText("📄 Factura/Boleta");
+        jButton5.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton5ActionPerformed(evt);
+            }
+        });
+
+        jButton6.setText("🔄 Refrescar");
+        jButton6.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton6ActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
+        jPanel3.setLayout(jPanel3Layout);
+        jPanel3Layout.setHorizontalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jButton2)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jButton3)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jButton4)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jButton5)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jButton6)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        jPanel3Layout.setVerticalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addGap(16, 16, 16)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jButton2)
+                    .addComponent(jButton3)
+                    .addComponent(jButton4)
+                    .addComponent(jButton5)
+                    .addComponent(jButton6))
+                .addContainerGap(18, Short.MAX_VALUE))
+        );
+
+        jPanel1.add(jPanel3, java.awt.BorderLayout.SOUTH);
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
+        this.setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
+        );
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void FechaEntradaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_FechaEntradaActionPerformed
+        FechaSalida.requestFocusInWindow();
+    }//GEN-LAST:event_FechaEntradaActionPerformed
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        accionGuardarReserva();
+    }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+        accionCheckIn();
+    }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
+        accionCheckOut();
+    }//GEN-LAST:event_jButton3ActionPerformed
+
+    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+        accionCancelar();
+    }//GEN-LAST:event_jButton4ActionPerformed
+
+    private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
+        accionImprimir();
+    }//GEN-LAST:event_jButton5ActionPerformed
+
+    private void jButton6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton6ActionPerformed
+        cargarCombos();
+        refrescarDatos();
+    }//GEN-LAST:event_jButton6ActionPerformed
+
+    private void configurarLayoutYComponentes() {
+        removeAll();
+        setLayout(new BorderLayout(8, 8));
+        setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        add(jPanel2, BorderLayout.NORTH);
+        add(jScrollPane1, BorderLayout.CENTER);
+        // jPanel3 usa GroupLayout (generado); el botón Modificar va en una franja propia debajo de él
+        btnModificar = new JButton("Modificar reserva seleccionada");
+        btnModificar.addActionListener(e -> accionModificar());
+        javax.swing.JPanel sur = new javax.swing.JPanel(new BorderLayout());
+        sur.add(jPanel3, BorderLayout.CENTER);
+        javax.swing.JPanel franja = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 6, 0));
+        franja.add(btnModificar);
+        sur.add(franja, BorderLayout.SOUTH);
+        add(sur, BorderLayout.SOUTH);
+
+        String[] columnas = {"ID Reserva", "Cliente", "Habitación", "Entrada", "Salida", "Noches", "Huéspedes", "Estado", "Total (S/)"};
+        modeloTabla = new DefaultTableModel(columnas, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        jTable1.setModel(modeloTabla);
+        jTable1.setRowHeight(24);
+        jTable1.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
+        // Valores iniciales del formulario (el cliente se completa solo al escribir un Id existente)
+        Id_Cliente.setText("");
+        Cliente.setText("");
+        jCheckBox1.setSelected(false);
+        FechaEntrada.setText(LocalDate.now().plusDays(1).toString());
+        FechaSalida.setText(LocalDate.now().plusDays(3).toString());
+        nuHuesped.setModel(new SpinnerNumberModel(1, 1, 10, 1));
+        SolicitudEspecial.setText("Sin requerimientos");
+
+        // Configurar opciones de tarifas OCP
+        tarifario.setModel(new javax.swing.DefaultComboBoxModel<>(TARIFAS));
+        tarifario.addActionListener(e -> cambiarTarifa());
+
+        // Completar los datos del cliente si el Id ya existe en MySQL
+        Id_Cliente.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override
+            public void focusLost(java.awt.event.FocusEvent e) {
+                completarCliente();
+            }
+        });
+
+        // Permisos: la base de datos también los exige; aquí solo se deshabilitan las acciones no permitidas
+        jButton1.setEnabled(puede(Permiso.RESERVA_CREAR));
+        btnModificar.setEnabled(puede(Permiso.RESERVA_MODIFICAR));
+        jButton2.setEnabled(puede(Permiso.CHECKIN_REGISTRAR));
+        jButton3.setEnabled(puede(Permiso.CHECKOUT_REGISTRAR));
+        jButton4.setEnabled(puede(Permiso.RESERVA_CANCELAR));
+        jButton5.setEnabled(puede(Permiso.PAGO_VER));
+
+        // Al seleccionar fila en la tabla, cargar datos en el formulario
+        jTable1.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                int fila = jTable1.getSelectedRow();
+                if (fila >= 0) {
+                    Reserva r = reservaPorId((String) modeloTabla.getValueAt(fila, 0));
+                    if (r != null) {
+                        Id_Cliente.setText(r.getCliente().getId());
+                        Cliente.setText(r.getCliente().getNombre());
+                        jCheckBox1.setSelected(r.getCliente().esCorporativo());
+                        FechaEntrada.setText(r.getFechaEntrada().toString());
+                        FechaSalida.setText(r.getFechaSalida().toString());
+                        nuHuesped.setValue(r.getNumeroHuespedes());
+                        SolicitudEspecial.setText(r.getSolicitudEspecial());
+                        for (int i = 0; i < Habitacion.getItemCount(); i++) {
+                            Habitacion h = (Habitacion) Habitacion.getItemAt(i);
+                            if (h != null && h.getCodigo().equals(r.getHabitacion().getCodigo())) {
+                                Habitacion.setSelectedIndex(i);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        actualizar();
+    }
+
+    private Reserva reservaPorId(String id) {
+        for (Reserva r : reservas) {
+            if (r.getId().equals(id)) {
+                return r;
+            }
+        }
+        return null;
+    }
+
+    private void completarCliente() {
+        String id = Id_Cliente.getText().trim();
+        if (id.isEmpty() || !puede(Permiso.CLIENTE_VER)) {
+            return;
+        }
+        try {
+            Cliente existente = ctx.getClienteRepo().buscar(id);
+            if (existente != null) {
+                Cliente.setText(existente.getNombre());
+                jCheckBox1.setSelected(existente.esCorporativo());
+            }
+        } catch (RuntimeException ex) {
+            error("No se pudo consultar el cliente", ex);
+        }
     }
 
     private void cambiarTarifa() {
         ReglaPrecio regla;
-        switch (cmbTarifa.getSelectedIndex()) {
+        switch (tarifario.getSelectedIndex()) {
             case 1:
                 regla = new PrecioTemporadaAlta();
                 break;
@@ -91,54 +508,265 @@ public final class PanelReservas extends PanelModulo {
                 regla = (h, c) -> h.getPrecioBase();
         }
         ctx.getCalculadoraTarifa().setRegla(regla);
-        mostrar("Tarifa activa: " + cmbTarifa.getSelectedItem()
-                + "\nSe aplicará en el check-out y en el total estimado de las nuevas reservas.");
     }
 
-    private void reservar() {
-        Cliente cliente = new Cliente(txtIdCliente.getText().trim(), txtNombre.getText().trim(),
-                chkCorporativo.isSelected());
-        Habitacion habitacion = (Habitacion) cmbHabitacion.getSelectedItem();
-        if (habitacion == null) {
-            throw new IllegalStateException("No hay habitaciones; registre una en la pestaña Habitaciones.");
+    public void cargarCombos() {
+        this.Habitacion.removeAllItems();
+        if (!puede(Permiso.HABITACION_VER)) {
+            return;
         }
-        Reserva r = ctx.getFachada().reservarHabitacion(cliente, habitacion,
-                fecha(txtEntrada.getText(), "entrada"), fecha(txtSalida.getText(), "salida"),
-                (Integer) spnHuespedes.getValue(), txtSolicitud.getText().trim());
-        ctx.getReservasSesion().add(r);
-        actualizar();
-        cmbReserva.setSelectedItem(r);
-        mostrar("Reserva creada con el builder " + (cliente.esCorporativo() ? "corporativo" : "individual")
-                + ":\n" + r
-                + "\nHuéspedes: " + r.getNumeroHuespedes()
-                + "\nSolicitud: " + (r.getSolicitudEspecial().isEmpty() ? "(ninguna)" : r.getSolicitudEspecial())
-                + String.format("%nTotal estimado con IGV: S/ %.2f", ctx.getFachada().calcularTotalConIGV(r)));
-    }
-
-    private Reserva reservaSeleccionada() {
-        Reserva r = (Reserva) cmbReserva.getSelectedItem();
-        if (r == null) {
-            throw new IllegalStateException("Seleccione una reserva.");
-        }
-        return r;
-    }
-
-    private void checkIn() {
-        Reserva r = reservaSeleccionada();
-        ctx.getFachada().realizarCheckIn(r.getId());
-        mostrar("Check-in registrado para " + r.getCliente().getNombre() + " en la habitación "
-                + r.getHabitacion().getCodigo() + ".");
-    }
-
-    private void checkOut() {
-        Reserva r = reservaSeleccionada();
-        ResultadoPago pago = ctx.getFachada().realizarCheckOut(r.getId());
-        List<String> facturas = ctx.getCaja().getFacturas();
-        if (pago.isAprobado()) {
-            mostrar("Check-out realizado.\n" + pago + "\n\nFactura:\n" + facturas.get(facturas.size() - 1));
-        } else {
-            mostrar("El pago fue rechazado; el huésped sigue alojado.\n" + pago
-                    + "\nCambie el medio de pago en la pestaña Pagos y reintente.");
+        for (Habitacion h : ctx.getHabitaciones()) {
+            this.Habitacion.addItem(h);
         }
     }
+
+    @Override
+    public void actualizar() {
+        try {
+            if (puede(Permiso.HABITACION_VER)) {
+                ctx.recargarHabitaciones();
+            }
+            cargarCombos();
+            refrescarDatos();
+        } catch (RuntimeException ex) {
+            error("No se pudo actualizar la pantalla de reservas", ex);
+        }
+    }
+
+    /** Vuelve a leer las reservas desde MySQL; la tabla muestra el estado real de cada una. */
+    public void refrescarDatos() {
+        if (modeloTabla == null) {
+            return;
+        }
+        String seleccionada = jTable1.getSelectedRow() >= 0 ? (String) modeloTabla.getValueAt(jTable1.getSelectedRow(), 0) : null;
+        modeloTabla.setRowCount(0);
+        reservas.clear();
+        if (!puede(Permiso.RESERVA_VER)) {
+            return;
+        }
+        reservas.addAll(ctx.getFachada().listarReservas());
+        for (Reserva r : reservas) {
+            double total = ctx.getFachada().calcularTotalConIGV(r);
+            modeloTabla.addRow(new Object[]{
+                    r.getId(),
+                    r.getCliente().getNombre(),
+                    r.getHabitacion().getCodigo() + " (" + r.getHabitacion().getTipo() + ")",
+                    r.getFechaEntrada(),
+                    r.getFechaSalida(),
+                    r.getNumeroNoches(),
+                    r.getNumeroHuespedes(),
+                    r.getEstado(),
+                    String.format(Locale.US, "%.2f", total)
+            });
+        }
+        if (seleccionada != null) {
+            for (int i = 0; i < modeloTabla.getRowCount(); i++) {
+                if (seleccionada.equals(modeloTabla.getValueAt(i, 0))) {
+                    jTable1.setRowSelectionInterval(i, i);
+                    break;
+                }
+            }
+        }
+    }
+
+    private void aviso(String mensaje, String titulo) {
+        JOptionPane.showMessageDialog(this, mensaje, titulo, JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void error(String contexto, RuntimeException ex) {
+        JOptionPane.showMessageDialog(this, contexto + ":\n" + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+    }
+
+    private String reservaSeleccionada(String accion) {
+        int fila = jTable1.getSelectedRow();
+        if (fila < 0) {
+            JOptionPane.showMessageDialog(this, "Seleccione una reserva de la tabla para " + accion + ".", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return null;
+        }
+        return (String) modeloTabla.getValueAt(fila, 0);
+    }
+
+    /** Lee y valida el formulario; devuelve null (tras avisar) si falta algún dato. */
+    private Object[] leerFormulario() {
+        String idCli = Id_Cliente.getText().trim();
+        String nombre = Cliente.getText().trim();
+        if (idCli.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Debe ingresar el Id del cliente.", "Validación", JOptionPane.WARNING_MESSAGE);
+            Id_Cliente.requestFocusInWindow();
+            return null;
+        }
+        if (nombre.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Debe ingresar el nombre del cliente.", "Validación", JOptionPane.WARNING_MESSAGE);
+            Cliente.requestFocusInWindow();
+            return null;
+        }
+        Habitacion h = (Habitacion) this.Habitacion.getSelectedItem();
+        if (h == null) {
+            JOptionPane.showMessageDialog(this, "Debe seleccionar una habitación.", "Validación", JOptionPane.WARNING_MESSAGE);
+            return null;
+        }
+        LocalDate entrada = fecha(FechaEntrada.getText(), "entrada");
+        LocalDate salida = fecha(FechaSalida.getText(), "salida");
+        if (!salida.isAfter(entrada)) {
+            JOptionPane.showMessageDialog(this, "La fecha de salida debe ser posterior a la fecha de entrada.", "Validación", JOptionPane.WARNING_MESSAGE);
+            return null;
+        }
+        return new Object[]{new Cliente(idCli, nombre, jCheckBox1.isSelected()), h, entrada, salida,
+            (Integer) nuHuesped.getValue(), SolicitudEspecial.getText().trim()};
+    }
+
+    private void accionGuardarReserva() {
+        try {
+            Object[] d = leerFormulario();
+            if (d == null) {
+                return;
+            }
+            Cliente c = (Cliente) d[0];
+            Reserva r = ctx.getFachada().reservarHabitacion(c, (Habitacion) d[1], (LocalDate) d[2], (LocalDate) d[3],
+                    (Integer) d[4], (String) d[5]);
+            aviso("Reserva creada con éxito mediante Patrón Builder (" + (c.esCorporativo() ? "Corporativo" : "Individual") + "):\n"
+                    + "ID Reserva: " + r.getId() + "\n"
+                    + "Cliente: " + r.getCliente().getNombre() + " (" + r.getCliente().getId() + ")\n"
+                    + "Habitación: " + r.getHabitacion().getCodigo() + " (" + r.getHabitacion().getTipo() + ")\n"
+                    + "Tarifa aplicada: " + tarifario.getSelectedItem() + "\n"
+                    + String.format(Locale.US, "Total estimado con IGV: S/ %.2f", ctx.getFachada().calcularTotalConIGV(r)),
+                    "Reserva Creada");
+            refrescarDatos();
+        } catch (RuntimeException ex) {
+            error("Error al procesar la reserva", ex);
+        }
+    }
+
+    private void accionModificar() {
+        String id = reservaSeleccionada("modificarla");
+        if (id == null) {
+            return;
+        }
+        try {
+            Object[] d = leerFormulario();
+            if (d == null) {
+                return;
+            }
+            Reserva r = ctx.getFachada().modificarReserva(id, (Cliente) d[0], (Habitacion) d[1], (LocalDate) d[2],
+                    (LocalDate) d[3], (Integer) d[4], (String) d[5]);
+            aviso("Reserva " + r.getId() + " modificada.\nSolo se pueden modificar reservas CONFIRMADAS.", "Reserva Modificada");
+            refrescarDatos();
+        } catch (RuntimeException ex) {
+            error("Error al modificar la reserva", ex);
+        }
+    }
+
+    private void accionCheckIn() {
+        String idReserva = reservaSeleccionada("realizar el Check-In");
+        if (idReserva == null) {
+            return;
+        }
+        try {
+            ctx.getFachada().realizarCheckIn(idReserva);
+            ctx.recargarHabitaciones();
+            cargarCombos();
+            refrescarDatos();
+            aviso("Check-In completado para la reserva: " + idReserva
+                    + "\nLa habitación pasó a estado 'OCUPADA' (guardado en MySQL).", "Check-In Exitoso");
+        } catch (RuntimeException ex) {
+            error("Error en Check-In", ex);
+        }
+    }
+
+    private void accionCheckOut() {
+        String idReserva = reservaSeleccionada("realizar el Check-Out y Cobro");
+        if (idReserva == null) {
+            return;
+        }
+        try {
+            ResultadoPago pago = ctx.getFachada().realizarCheckOut(idReserva);
+            if (pago.isAprobado()) {
+                Factura factura = ctx.getFachada().consultarFactura(idReserva);
+                ctx.recargarHabitaciones();
+                cargarCombos();
+                refrescarDatos();
+                aviso("Check-Out y liquidación finalizada (Patrón Adapter + ISP Facturación).\n"
+                        + pago.getMensaje() + " (Código Operación: " + pago.getCodigoOperacion() + ")\n"
+                        + "La habitación quedó 'LIBRE'.\n\nFactura emitida por Caja:\n"
+                        + (factura == null ? "(no encontrada)" : factura),
+                        "Check-Out y Cobro Exitoso");
+            } else {
+                refrescarDatos();
+                JOptionPane.showMessageDialog(this,
+                        "El cobro fue rechazado: " + pago.getMensaje() + "\nEl intento quedó registrado y el huésped continúa alojado.",
+                        "Pago Rechazado", JOptionPane.WARNING_MESSAGE);
+            }
+        } catch (RuntimeException ex) {
+            error("Error en Check-Out", ex);
+        }
+    }
+
+    private void accionCancelar() {
+        String idReserva = reservaSeleccionada("cancelar");
+        if (idReserva == null) {
+            return;
+        }
+        int resp = JOptionPane.showConfirmDialog(this, "¿Está seguro de cancelar la reserva " + idReserva + "?", "Confirmar Cancelación", JOptionPane.YES_NO_OPTION);
+        if (resp == JOptionPane.YES_OPTION) {
+            try {
+                ctx.getFachada().cancelarReserva(idReserva);
+                aviso("Reserva cancelada: " + idReserva + " (queda en estado CANCELADA).", "Aviso");
+                refrescarDatos();
+            } catch (RuntimeException ex) {
+                error("Error al cancelar", ex);
+            }
+        }
+    }
+
+    private void accionImprimir() {
+        String idReserva = reservaSeleccionada("consultar su comprobante");
+        if (idReserva == null) {
+            return;
+        }
+        try {
+            Factura factura = ctx.getFachada().consultarFactura(idReserva);
+            if (factura != null) {
+                JTextArea txt = new JTextArea(factura.toString(), 6, 55);
+                txt.setEditable(false);
+                txt.setFont(new Font("Monospaced", Font.PLAIN, 12));
+                JOptionPane.showMessageDialog(this, new JScrollPane(txt), "Factura de Reserva - " + idReserva, JOptionPane.INFORMATION_MESSAGE);
+            } else {
+                aviso("La reserva " + idReserva + " aún no ha sido liquidada mediante Check-Out.\n"
+                        + "Para generar su factura, primero ejecute el Check-Out.", "Comprobante Pendiente");
+            }
+        } catch (RuntimeException ex) {
+            error("No se pudo consultar la factura", ex);
+        }
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JTextField Cliente;
+    private javax.swing.JTextField FechaEntrada;
+    private javax.swing.JTextField FechaSalida;
+    private javax.swing.JComboBox<Object> Habitacion;
+    private javax.swing.JTextField Id_Cliente;
+    private javax.swing.JTextField SolicitudEspecial;
+    private javax.swing.JButton jButton1;
+    private javax.swing.JButton jButton2;
+    private javax.swing.JButton jButton3;
+    private javax.swing.JButton jButton4;
+    private javax.swing.JButton jButton5;
+    private javax.swing.JButton jButton6;
+    private javax.swing.JCheckBox jCheckBox1;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable jTable1;
+    private javax.swing.JSpinner nuHuesped;
+    private javax.swing.JComboBox<String> tarifario;
+    // End of variables declaration//GEN-END:variables
 }

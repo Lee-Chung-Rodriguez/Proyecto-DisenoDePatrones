@@ -1,12 +1,17 @@
 package hotel.decorator;
 
-/** Decorator (ConcreteDecorator): suma desayuno; costo fijo por estadía. */
+/** Decorator (ConcreteDecorator): suma desayuno; costo por estadía tomado de MySQL. */
 public class DesayunoDecorator extends ServicioDecorator {
 
-    private static final double COSTO = 30.0;
+    private final double costo;
 
-    public DesayunoDecorator(ServicioHospedaje servicio) {
+    /** El costo viene de la tabla servicios de MySQL. */
+    public DesayunoDecorator(ServicioHospedaje servicio, double costo) {
         super(servicio);
+        if (costo < 0) {
+            throw new IllegalArgumentException("El costo del servicio no puede ser negativo.");
+        }
+        this.costo = costo;
     }
 
     @Override
@@ -16,6 +21,6 @@ public class DesayunoDecorator extends ServicioDecorator {
 
     @Override
     public double getCosto() {
-        return super.getCosto() + COSTO;
+        return super.getCosto() + costo;
     }
 }

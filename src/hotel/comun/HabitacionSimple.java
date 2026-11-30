@@ -10,4 +10,9 @@ public class HabitacionSimple extends Habitacion {
     public HabitacionSimple(String codigo, int piso) {
         super(codigo, TIPO, piso, CAPACIDAD, PRECIO_BASE);
     }
+
+    /** Habitación leída de MySQL: capacidad, tarifa y estado vienen de la base. */
+    public HabitacionSimple(String codigo, int piso, int capacidad, double precioBase, String estado) {
+        super(codigo, TIPO, piso, capacidad, precioBase, estado);
+    }
 }

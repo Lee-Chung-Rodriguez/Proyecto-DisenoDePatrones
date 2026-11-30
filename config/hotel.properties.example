@@ -1,0 +1,10 @@
+# Copie este archivo como config/hotel.properties y complete sus datos.
+# config/hotel.properties NO se sube al repositorio (esta en .gitignore).
+# Tambien puede usar variables de entorno HOTEL_DB_HOST, HOTEL_DB_PORT, HOTEL_DB_NAME, HOTEL_DB_USER, HOTEL_DB_PASSWORD
+# o propiedades -Dhotel.db.user=... ; tienen prioridad sobre este archivo.
+db.host=localhost
+db.port=3306
+db.name=hotel_hospedaje
+# Cuenta creada por sql/hotel_hospedaje.sql (cambie su clave en MySQL y aqui):
+db.user=hotel_app
+db.password=CambiarEstaClave_2026!

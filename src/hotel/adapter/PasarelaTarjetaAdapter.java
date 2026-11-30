@@ -17,6 +17,11 @@ public class PasarelaTarjetaAdapter implements ProcesadorPago {
     }
 
     @Override
+    public String getMedio() {
+        return "TARJETA";
+    }
+
+    @Override
     public ResultadoPago pagar(double monto, String referencia) {
         long centimos = Math.round(monto * 100);
         switch (pasarela.cobrarEnCentimos(tokenTarjeta, centimos)) {

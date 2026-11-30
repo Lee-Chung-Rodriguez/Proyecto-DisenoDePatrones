@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="ocupacion_habitaciones" pageWidth="595" pageHeight="842" columnWidth="515"
+              leftMargin="40" rightMargin="40" topMargin="40" bottomMargin="40"
+              whenNoDataType="NoPages">
+    <parameter name="RANGO" class="java.lang.String"/>
+    <parameter name="FECHA_INI" class="java.sql.Date"/>
+    <parameter name="FECHA_FIN" class="java.sql.Date"/>
+    <queryString>
+        <![CDATA[SELECT h.codigo AS habitacion, t.nombre AS tipo, r.id_reserva AS reserva, c.nombre AS cliente,
+       DATE_FORMAT(r.fecha_entrada, '%d/%m/%Y') AS entrada,
+       DATE_FORMAT(r.fecha_salida, '%d/%m/%Y') AS salida, r.estado AS estado
+FROM habitaciones h
+JOIN tipos_habitacion t ON t.id_tipo = h.id_tipo
+LEFT JOIN reservas r ON r.codigo_habitacion = h.codigo
+     AND r.estado <> 'CANCELADA'
+     AND r.fecha_entrada <= $P{FECHA_FIN}
+     AND r.fecha_salida > $P{FECHA_INI}
+LEFT JOIN clientes c ON c.id_cliente = r.id_cliente
+ORDER BY h.codigo, r.fecha_entrada]]>
+    </queryString>
+    <field name="habitacion" class="java.lang.String"/>
+    <field name="tipo" class="java.lang.String"/>
+    <field name="reserva" class="java.lang.String"/>
+    <field name="cliente" class="java.lang.String"/>
+    <field name="entrada" class="java.lang.String"/>
+    <field name="salida" class="java.lang.String"/>
+    <field name="estado" class="java.lang.String"/>
+    <title>
+        <band height="50">
+            <staticText><reportElement x="0" y="0" width="515" height="28"/><textElement textAlignment="Center"><font size="16" isBold="true"/></textElement><text><![CDATA[Ocupación de habitaciones]]></text></staticText>
+            <textField><reportElement x="0" y="28" width="515" height="18"/><textElement textAlignment="Center"/><textFieldExpression class="java.lang.String"><![CDATA[$P{RANGO}]]></textFieldExpression></textField>
+        </band>
+    </title>
+    <columnHeader>
+        <band height="22">
+            <staticText><reportElement mode="Opaque" x="0" y="0" width="55" height="20" backcolor="#DDDDDD"/><textElement textAlignment="Left"><font isBold="true"/></textElement><text><![CDATA[Hab.]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="55" y="0" width="80" height="20" backcolor="#DDDDDD"/><textElement textAlignment="Left"><font isBold="true"/></textElement><text><![CDATA[Tipo]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="135" y="0" width="65" height="20" backcolor="#DDDDDD"/><textElement textAlignment="Left"><font isBold="true"/></textElement><text><![CDATA[Reserva]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="200" y="0" width="130" height="20" backcolor="#DDDDDD"/><textElement textAlignment="Left"><font isBold="true"/></textElement><text><![CDATA[Cliente]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="330" y="0" width="60" height="20" backcolor="#DDDDDD"/><textElement textAlignment="Left"><font isBold="true"/></textElement><text><![CDATA[Entrada]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="390" y="0" width="60" height="20" backcolor="#DDDDDD"/><textElement textAlignment="Left"><font isBold="true"/></textElement><text><![CDATA[Salida]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="450" y="0" width="65" height="20" backcolor="#DDDDDD"/><textElement textAlignment="Left"><font isBold="true"/></textElement><text><![CDATA[Estado]]></text></staticText>
+        </band>
+    </columnHeader>
+    <detail>
+        <band height="18">
+            <textField isBlankWhenNull="true"><reportElement x="0" y="0" width="55" height="18"/><textElement textAlignment="Left"/><textFieldExpression class="java.lang.String"><![CDATA[$F{habitacion}]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true"><reportElement x="55" y="0" width="80" height="18"/><textElement textAlignment="Left"/><textFieldExpression class="java.lang.String"><![CDATA[$F{tipo}]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true"><reportElement x="135" y="0" width="65" height="18"/><textElement textAlignment="Left"/><textFieldExpression class="java.lang.String"><![CDATA[$F{reserva}]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true"><reportElement x="200" y="0" width="130" height="18"/><textElement textAlignment="Left"/><textFieldExpression class="java.lang.String"><![CDATA[$F{cliente}]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true"><reportElement x="330" y="0" width="60" height="18"/><textElement textAlignment="Left"/><textFieldExpression class="java.lang.String"><![CDATA[$F{entrada}]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true"><reportElement x="390" y="0" width="60" height="18"/><textElement textAlignment="Left"/><textFieldExpression class="java.lang.String"><![CDATA[$F{salida}]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true"><reportElement x="450" y="0" width="65" height="18"/><textElement textAlignment="Left"/><textFieldExpression class="java.lang.String"><![CDATA[$F{estado}]]></textFieldExpression></textField>
+        </band>
+    </detail>
+    <pageFooter>
+        <band height="20">
+            <textField><reportElement x="0" y="0" width="515" height="18"/><textElement textAlignment="Right"/><textFieldExpression class="java.lang.String"><![CDATA["Página " + $V{PAGE_NUMBER}]]></textFieldExpression></textField>
+        </band>
+    </pageFooter>
+</jasperReport>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="estado_habitaciones" pageWidth="595" pageHeight="842" columnWidth="515"
+              leftMargin="40" rightMargin="40" topMargin="40" bottomMargin="40"
+              whenNoDataType="NoPages">
+    <parameter name="RANGO" class="java.lang.String"/>
+    <queryString>
+        <![CDATA[SELECT h.codigo AS habitacion, t.nombre AS tipo, h.piso AS piso,
+       h.capacidad AS capacidad, h.precio_base AS precio, h.estado AS estado
+FROM habitaciones h
+JOIN tipos_habitacion t ON t.id_tipo = h.id_tipo
+ORDER BY h.codigo]]>
+    </queryString>
+    <field name="habitacion" class="java.lang.String"/>
+    <field name="tipo" class="java.lang.String"/>
+    <field name="piso" class="java.lang.Integer"/>
+    <field name="capacidad" class="java.lang.Integer"/>
+    <field name="precio" class="java.math.BigDecimal"/>
+    <field name="estado" class="java.lang.String"/>
+    <title>
+        <band height="50">
+            <staticText><reportElement x="0" y="0" width="515" height="28"/><textElement textAlignment="Center"><font size="16" isBold="true"/></textElement><text><![CDATA[Estado actual de habitaciones]]></text></staticText>
+            <textField><reportElement x="0" y="28" width="515" height="18"/><textElement textAlignment="Center"/><textFieldExpression class="java.lang.String"><![CDATA[$P{RANGO}]]></textFieldExpression></textField>
+        </band>
+    </title>
+    <columnHeader>
+        <band height="22">
+            <staticText><reportElement mode="Opaque" x="0" y="0" width="80" height="20" backcolor="#DDDDDD"/><textElement textAlignment="Left"><font isBold="true"/></textElement><text><![CDATA[Hab.]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="80" y="0" width="130" height="20" backcolor="#DDDDDD"/><textElement textAlignment="Left"><font isBold="true"/></textElement><text><![CDATA[Tipo]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="210" y="0" width="50" height="20" backcolor="#DDDDDD"/><textElement textAlignment="Center"><font isBold="true"/></textElement><text><![CDATA[Piso]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="260" y="0" width="70" height="20" backcolor="#DDDDDD"/><textElement textAlignment="Center"><font isBold="true"/></textElement><text><![CDATA[Capacidad]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="330" y="0" width="105" height="20" backcolor="#DDDDDD"/><textElement textAlignment="Left"><font isBold="true"/></textElement><text><![CDATA[Precio base]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="435" y="0" width="80" height="20" backcolor="#DDDDDD"/><textElement textAlignment="Left"><font isBold="true"/></textElement><text><![CDATA[Estado]]></text></staticText>
+        </band>
+    </columnHeader>
+    <detail>
+        <band height="18">
+            <textField isBlankWhenNull="true"><reportElement x="0" y="0" width="80" height="18"/><textElement textAlignment="Left"/><textFieldExpression class="java.lang.String"><![CDATA[$F{habitacion}]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true"><reportElement x="80" y="0" width="130" height="18"/><textElement textAlignment="Left"/><textFieldExpression class="java.lang.String"><![CDATA[$F{tipo}]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true"><reportElement x="210" y="0" width="50" height="18"/><textElement textAlignment="Center"/><textFieldExpression class="java.lang.Integer"><![CDATA[$F{piso}]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true"><reportElement x="260" y="0" width="70" height="18"/><textElement textAlignment="Center"/><textFieldExpression class="java.lang.Integer"><![CDATA[$F{capacidad}]]></textFieldExpression></textField>
+            <textField pattern="'S/ '#,##0.00" isBlankWhenNull="true"><reportElement x="330" y="0" width="105" height="18"/><textElement textAlignment="Left"/><textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{precio}]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true"><reportElement x="435" y="0" width="80" height="18"/><textElement textAlignment="Left"/><textFieldExpression class="java.lang.String"><![CDATA[$F{estado}]]></textFieldExpression></textField>
+        </band>
+    </detail>
+    <pageFooter>
+        <band height="20">
+            <textField><reportElement x="0" y="0" width="515" height="18"/><textElement textAlignment="Right"/><textFieldExpression class="java.lang.String"><![CDATA["Página " + $V{PAGE_NUMBER}]]></textFieldExpression></textField>
+        </band>
+    </pageFooter>
+</jasperReport>

@@ -4,13 +4,12 @@ import hotel.comun.Cliente;
 import hotel.comun.Habitacion;
 import hotel.comun.Reserva;
 import java.time.LocalDate;
-import java.util.concurrent.atomic.AtomicLong;
 
 /** Lógica común de los builders concretos; cada uno solo define su validación de cliente y su solicitud final. */
 abstract class ReservaBuilderBase implements ReservaBuilder {
 
-    /** Genera ids únicos a partir del reloj, sin depender de la base de datos. */
-    private static final AtomicLong SECUENCIA = new AtomicLong(System.currentTimeMillis());
+    /** Id provisional: el definitivo (R000001, ...) lo asigna MySQL al guardar la reserva. */
+    public static final String ID_PROVISIONAL = "PENDIENTE";
 
     private Cliente cliente;
     private Habitacion habitacion;
@@ -72,7 +71,7 @@ abstract class ReservaBuilderBase implements ReservaBuilder {
                 throw new IllegalStateException("Faltan las fechas de entrada y salida.");
             }
             validarCliente(cliente);
-            return new Reserva("R" + SECUENCIA.incrementAndGet(), cliente, habitacion,
+            return new Reserva(ID_PROVISIONAL, cliente, habitacion,
                     entrada, salida, huespedes, solicitudFinal(solicitud));
         } finally {
             reiniciar();

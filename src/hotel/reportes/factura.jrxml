@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="factura" pageWidth="595" pageHeight="842" columnWidth="515"
+              leftMargin="40" rightMargin="40" topMargin="40" bottomMargin="40"
+              whenNoDataType="NoPages">
+    <parameter name="ID_RESERVA" class="java.lang.String"/>
+    <queryString>
+        <![CDATA[SELECT f.numero AS numero,
+       DATE_FORMAT(f.emitida_en, '%d/%m/%Y %H:%i') AS emitida,
+       r.id_reserva AS id_reserva,
+       c.nombre AS cliente,
+       r.codigo_habitacion AS habitacion,
+       DATE_FORMAT(r.fecha_entrada, '%d/%m/%Y') AS entrada,
+       DATE_FORMAT(r.fecha_salida, '%d/%m/%Y') AS salida,
+       f.subtotal AS subtotal,
+       f.igv AS igv,
+       f.total AS total
+FROM facturas f
+JOIN reservas r ON r.id_reserva = f.id_reserva
+JOIN clientes c ON c.id_cliente = r.id_cliente
+WHERE f.id_reserva = $P{ID_RESERVA}]]>
+    </queryString>
+    <field name="numero" class="java.lang.String"/>
+    <field name="emitida" class="java.lang.String"/>
+    <field name="id_reserva" class="java.lang.String"/>
+    <field name="cliente" class="java.lang.String"/>
+    <field name="habitacion" class="java.lang.String"/>
+    <field name="entrada" class="java.lang.String"/>
+    <field name="salida" class="java.lang.String"/>
+    <field name="subtotal" class="java.math.BigDecimal"/>
+    <field name="igv" class="java.math.BigDecimal"/>
+    <field name="total" class="java.math.BigDecimal"/>
+
+    <title>
+        <band height="60">
+            <staticText>
+                <reportElement x="0" y="0" width="515" height="30"/>
+                <textElement textAlignment="Center">
+                    <font size="18" isBold="true"/>
+                </textElement>
+                <text><![CDATA[FACTURA]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="0" y="32" width="515" height="20"/>
+                <textElement textAlignment="Center"/>
+                <textFieldExpression class="java.lang.String"><![CDATA["N° " + $F{numero}]]></textFieldExpression>
+            </textField>
+        </band>
+    </title>
+
+    <detail>
+        <band height="230">
+            <staticText>
+                <reportElement x="0" y="0" width="160" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Emitida el:]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="160" y="0" width="355" height="20"/>
+                <textFieldExpression class="java.lang.String"><![CDATA[$F{emitida}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="0" y="25" width="160" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Reserva:]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="160" y="25" width="355" height="20"/>
+                <textFieldExpression class="java.lang.String"><![CDATA[$F{id_reserva}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="0" y="50" width="160" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Cliente:]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="160" y="50" width="355" height="20"/>
+                <textFieldExpression class="java.lang.String"><![CDATA[$F{cliente}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="0" y="75" width="160" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Habitación:]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="160" y="75" width="355" height="20"/>
+                <textFieldExpression class="java.lang.String"><![CDATA[$F{habitacion}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="0" y="100" width="160" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Entrada / Salida:]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="160" y="100" width="355" height="20"/>
+                <textFieldExpression class="java.lang.String"><![CDATA[$F{entrada} + "  al  " + $F{salida}]]></textFieldExpression>
+            </textField>
+
+            <line>
+                <reportElement x="0" y="135" width="515" height="1"/>
+            </line>
+
+            <staticText>
+                <reportElement x="260" y="145" width="150" height="20"/>
+                <textElement textAlignment="Right"/>
+                <text><![CDATA[Subtotal:]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="410" y="145" width="105" height="20"/>
+                <textElement textAlignment="Right"/>
+                <textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{subtotal}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="260" y="168" width="150" height="20"/>
+                <textElement textAlignment="Right"/>
+                <text><![CDATA[IGV:]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="410" y="168" width="105" height="20"/>
+                <textElement textAlignment="Right"/>
+                <textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{igv}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="260" y="194" width="150" height="22"/>
+                <textElement textAlignment="Right"><font size="12" isBold="true"/></textElement>
+                <text><![CDATA[TOTAL:]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="410" y="194" width="105" height="22"/>
+                <textElement textAlignment="Right"><font size="12" isBold="true"/></textElement>
+                <textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{total}]]></textFieldExpression>
+            </textField>
+        </band>
+    </detail>
+</jasperReport>
