@@ -25,3 +25,20 @@ Marque cada fila con el resultado real. Las consultas de verificación están al
 | 18 | `admin`: intentar desactivarse o quitarse el rol ADMIN a sí mismo | Rechazado | |
 | 19 | Saltarse la UI: como `consulta`, llamar `sp_Reserva_Crear` por SQL | Error de permiso desde MySQL | |
 | 20 | Apagar MySQL con el sistema abierto y operar | Mensaje de error; sin cierres inesperados ni datos a medias | |
+
+## Reportes (JasperReports) — PENDIENTES con MySQL real
+
+Hecho sin MySQL: las 10 plantillas compilan con JasperReports 6.20.0 (JDK 21) y se llenan y exportan a PDF con una conexión simulada (1 y 2 páginas). NO verificado: las consultas SQL contra MySQL real.
+Haga primero 2 reservas, 1 check-in/out con pago y 1 servicio contratado (pruebas 6 a 13), luego la pestaña Reportes.
+
+| # | Reporte (rango: mes actual) | Resultado esperado | OK |
+|---|---|---|---|
+| 21 | Reservas por fecha de entrada | PDF con las reservas del rango; estados completos | |
+| 22 | Factura de una reserva (`R000001`) | PDF con número `F001-0001`, subtotal, IGV y total | |
+| 23 | Llegadas / Salidas del día | PDF solo si hay reservas CONFIRMADA o EN_CURSO ese día; si no, aviso "No hay datos" | |
+| 24 | Ocupación de habitaciones por rango | Todas las habitaciones; reservas no canceladas que cruzan el rango | |
+| 25 | Pagos aprobados / Ingresos por medio de pago | Solo pagos APROBADO; el rechazado de la prueba 12 no aparece | |
+| 26 | Servicios extra vendidos | Desayuno y Spa de la prueba 10 con su precio | |
+| 27 | Reservas canceladas | La de la prueba 13 | |
+| 28 | Estado actual de habitaciones | Todas las habitaciones con su estado | |
+| 29 | Entrar como `consulta` | Ve la pestaña Reportes (REPORTE_VER) y puede generar | |
